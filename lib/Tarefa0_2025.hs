@@ -70,15 +70,14 @@ eBarril _ = False
 -- | Verifica se numa lista de objetos já existe um disparo feito para uma dada arma por uma dada minhoca.
 
 minhocaTemDisparo :: TipoArma -> NumMinhoca -> [Objeto] -> Bool
-minhocaTemDisparo ta n os = if elem ta (armasUsadas os) == True && elem n (quemDisparou os) == True then True else False
+minhocaTemDisparo _ _ [] = False
+minhocaTemDisparo ta n (l:ls) = if eBarril l == True then minhocaTemDisparo ta n ls else 
+                                                                                    if elem ta (armasMinhoca (l:ls) n) == True then True else False  
 
-armasUsadas :: [Objeto] -> [TipoArma]
-armasUsadas [] = []
-armasUsadas (l:ls) = if eBarril l == True then armasUsadas ls else tipoDisparo l : armasUsadas ls
-
-quemDisparou :: [Objeto] -> [Int]
-quemDisparou [] = []
-quemDisparou (l:ls) = if eBarril l == True then quemDisparou ls else donoDisparo l : quemDisparou ls
+armasMinhoca :: [Objeto] -> NumMinhoca -> [TipoArma]
+armasMinhoca [] _ = []
+armasMinhoca (l:ls) i = if eBarril l == True then armasMinhoca ls i else 
+                                                                  if i == donoDisparo l then (tipoDisparo l) : armasMinhoca ls i else armasMinhoca ls i
 
 -- | Destrói uma dada posição no mapa (tipicamente como consequência de uma explosão).
 --
@@ -125,6 +124,7 @@ o1 = Barril {posicaoBarril = (7,6), explodeBarril = False}
 o2 = Disparo {posicaoDisparo = (6,8), direcaoDisparo = Oeste, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
 lo = [Barril {posicaoBarril = (7,6), explodeBarril = False}
         ,Barril {posicaoBarril = (8,11), explodeBarril = False}
+        ,Disparo {posicaoDisparo = (6,8), direcaoDisparo = Oeste, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
         ,Disparo {posicaoDisparo = (6,3), direcaoDisparo = Norte, tipoDisparo = Mina, tempoDisparo = Nothing, donoDisparo = 0}
         ,Disparo {posicaoDisparo = (4,11), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
         ]
