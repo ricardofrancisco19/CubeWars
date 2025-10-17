@@ -80,7 +80,7 @@ desdobra p = [fst p,snd p]
 --
 -- __NB:__ Considere posições válidas. Efetue arredondamentos como achar necessário.
 origemAoCentro :: Dimensao -> Posicao -> Posicao
-origemAoCentro (l,a) (x,y) = (x - div l 2, y -div a 2)
+origemAoCentro (l,a) (x,y) = (x - div l 2, y - div a 2) 
 -- | Roda um par (posição,direção) 45% para a direita.
 --
 -- __NB:__ Vendo um par (posição,direção) como um vector, cria um novo vetor do desto com a próxima direção da rosa dos ventos rodando para a direita.
