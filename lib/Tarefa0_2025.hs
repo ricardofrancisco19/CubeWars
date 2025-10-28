@@ -64,9 +64,10 @@ posicoesObjetos (l:ls) = if eBarril l == True then posicaoBarril l : posicoesObj
 
 posicoesMinhocas :: [Minhoca] -> [Posicao]
 posicoesMinhocas [] = [] 
-posicoesMinhocas (l:ls) =
-    let (Just p) = posicaoMinhoca l
-    in p : posicoesMinhocas ls
+posicoesMinhocas (l:ls)
+ | posicaoMinhoca l == Nothing = posicoesMinhocas ls
+ | otherwise = p : posicoesMinhocas ls
+    where Just p = posicaoMinhoca l
 
 eBarril :: Objeto -> Bool
 eBarril Barril {} = True

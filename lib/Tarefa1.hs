@@ -32,7 +32,21 @@ a2 :: [Objeto] -> Mapa -> Bool
 a2 [] _ = True
 a2 (o:os) m
  | eBarril o == True = if ePosicaoMatrizValida (posicaoBarril o) m && ePosicaoMapaLivre (posicaoBarril o) m then a2 os m else False
+ | tipoDisparo o == Bazuca = if ePosicaoMatrizValida (posicaoDisparo o) m then if eTerrenoOpaco te == True then if eTerrenoOpaco ta == True then False else True else True else False
  | otherwise = if ePosicaoMatrizValida (posicaoDisparo o) m && ePosicaoMapaLivre (posicaoDisparo o) m then a2 os m else False
+        where Just te = encontraPosicaoMatriz (posicaoDisparo o) m 
+              Just ta = encontraPosicaoMatriz (posicaoAnterior (posicaoDisparo o) (direcaoDisparo o)) m
+
+posicaoAnterior :: Posicao -> Direcao -> Posicao
+posicaoAnterior (x,y) d 
+ | d == Norte = (x+1,y)
+ | d == Nordeste = (x+1,y-1)
+ | d == Este = (x,y-1)
+ | d == Sudeste = (x-1,y-1)
+ | d == Sul = (x-1,y)
+ | d == Sudoeste = (x-1,y+1)
+ | d == Oeste = (x,y+1)
+ | d == Noroeste = (x+1,y+1)
 
 b2 :: [Objeto] -> [Minhoca] -> Bool
 b2 obs mis = ib2 obs mis && iib2 obs obs 
@@ -114,10 +128,10 @@ minhocaValida o m mapa = a3 m mapa &&
                          
 a3 :: [Minhoca] -> Mapa -> Bool
 a3 [] _ = True
-a3 (m:ms) mapa = let Just p = posicaoMinhoca m 
-                 in if (ePosicaoMapaLivre p mapa && ePosicaoMatrizValida p mapa) || posicaoMinhoca m == Nothing 
-                    then a3 ms mapa
-                    else False
+a3 (m:ms) mapa 
+ | posicaoMinhoca m == Nothing = a3 ms mapa
+ | otherwise = if (ePosicaoMapaLivre p mapa && ePosicaoMatrizValida p mapa) then a3 ms mapa else False
+        where Just p = posicaoMinhoca m
 
 minhocasSozinhas :: [Minhoca] -> Bool
 minhocasSozinhas [] = True
