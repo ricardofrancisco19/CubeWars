@@ -6,7 +6,7 @@ import Magic
 
 -- | Definir aqui os testes do grupo para a Tarefa 1
 testesTarefa1 :: [Estado]
-testesTarefa1 = []
+testesTarefa1 = [e1]
 
 dataTarefa1 :: IO TaskData
 dataTarefa1 = do
@@ -16,3 +16,4 @@ dataTarefa1 = do
 
 main :: IO ()
 main = runFeedback =<< dataTarefa1
+
