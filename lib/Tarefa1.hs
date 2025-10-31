@@ -26,7 +26,7 @@ objetosValido :: [Objeto] -> [Minhoca] -> Mapa -> Bool
 objetosValido [] _ _ = True
 objetosValido _ [] _ = True
 objetosValido [] [] _ = True 
-objetosValido obs mis m = a2 obs m && b2 obs mis && c2 obs
+objetosValido obs mis m = a2 obs m && b2 obs mis && c2 obs mis
 
 a2 :: [Objeto] -> Mapa -> Bool
 a2 [] _ = True
@@ -77,8 +77,8 @@ barrilSemMinhoca (o:os) mis
  | eBarril o = if elem (posicaoBarril o) (posicoesMinhocas mis) then False else barrilSemMinhoca os mis
  | otherwise = barrilSemMinhoca os mis
 
-c2 :: [Objeto] -> Bool
-c2 obs = ic2 obs && iic2 obs && iiic2 obs
+c2 :: [Objeto] -> [Minhoca] -> Bool
+c2 obs mis = ic2 obs && iic2 obs && iiic2 obs mis
 
 ic2 :: [Objeto] -> Bool
 ic2 [] = True
@@ -92,20 +92,20 @@ iic2 (o:os)
  | eBarril o == True = iic2 os
  | tipoDisparo o == Bazuca = if tempoDisparo o /= Nothing then False else iic2 os
  | tipoDisparo o == Mina = if (tempoDisparo o == Nothing) || (tp >= 0 && tp <= 2) then iic2 os else False
- | tipoDisparo o == Dinamite = if tp  >= 0 && tp <= 4 then iic2 os else False
+ | tipoDisparo o == Dinamite = if tempoDisparo o == Nothing then False else if tp  >= 0 && tp <= 4 then iic2 os else False
         where Just tp = tempoDisparo o
 
-iiic2 :: [Objeto] -> Bool
-iiic2 [] = True
-iiic2 (o:os)
- | eBarril o == True = iiic2 os
- | otherwise = if elem dp (minhocasDispararam (o:os)) && numDisparos tp dp (o:os) >= 0 && numDisparos tp dp (o:os) < 2 then iiic2 os else False 
+iiic2 :: [Objeto] -> [Minhoca] -> Bool
+iiic2 [] _ = True
+iiic2 (o:os) mis
+ | eBarril o == True = iiic2 os mis
+ | otherwise = if donoDisparo o <= minhocaMax mis && numDisparos tp dp (o:os) >= 0 && numDisparos tp dp (o:os) < 2 then iiic2 os mis else False 
         where tp = tipoDisparo o
               dp = donoDisparo o
 
-minhocasDispararam :: [Objeto] -> [NumMinhoca]
-minhocasDispararam [] = []
-minhocasDispararam (o:os) = if eBarril o == True then minhocasDispararam os else donoDisparo o : minhocasDispararam os
+minhocaMax :: [Minhoca] -> Int
+minhocaMax [] = 0
+minhocaMax mis = (length mis) - 1 
 
 numDisparos :: TipoArma -> NumMinhoca -> [Objeto] -> Int
 numDisparos _ _ [] = 0
