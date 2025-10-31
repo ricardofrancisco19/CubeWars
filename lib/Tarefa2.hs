@@ -28,5 +28,17 @@ alteraPosicao 0 (m:ms) (Move d) = (m {posicaoMinhoca = Just (movePosicao d pm)})
     where Just pm = posicaoMinhoca m 
 alteraPosicao n (m:ms) (Move d) = m : alteraPosicao (n-1) ms (Move d)
 
-mil = Minhoca {posicaoMinhoca = Just (7,14), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
+mil = Minhoca {posicaoMinhoca = Just (6,4), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
+
+minhocaSalta :: Minhoca -> Jogada -> Mapa -> Bool
+minhocaSalta m (Move d) mp
+ | minhocaChao m mp = 
+ | otherwise = False
+
+minhocaChao :: Minhoca -> Mapa -> Bool
+minhocaChao m mp
+ | posicaoMinhoca m == Nothing = False
+ | otherwise = if ePosicaoMapaLivre pI mp then False else True
+    where Just (x,y) = posicaoMinhoca m
+          pI = (x+1,y) 
 
