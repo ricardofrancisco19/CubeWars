@@ -66,7 +66,6 @@ usadisparo n e (Dispara ta d)
           disM = Disparo {posicaoDisparo = pd, direcaoDisparo = d, tipoDisparo = ta, tempoDisparo = Nothing, donoDisparo = n}
           disD = Disparo {posicaoDisparo = pd, direcaoDisparo = d, tipoDisparo = ta, tempoDisparo = Just 4, donoDisparo = n}
 
-
 usaBazuca :: NumMinhoca -> Estado -> Jogada -> [Objeto]
 usaBazuca n e (Dispara Bazuca d) = (Disparo {posicaoDisparo = pd, direcaoDisparo = d, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = n}) : (objetosEstado e)
     where Just m = nMinhoca n (minhocasEstado e) 
