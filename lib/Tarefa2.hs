@@ -33,25 +33,21 @@ alteraPosicao 0 (m:ms) (Move d) = (m {posicaoMinhoca = Just (movePosicao d pm)})
     where Just pm = posicaoMinhoca m 
 alteraPosicao n (m:ms) (Move d) = m : alteraPosicao (n-1) ms (Move d)
 
-<<<<<<< HEAD
-mil = Minhoca {posicaoMinhoca = Just (6,4), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
-
-minhocaSalta :: Minhoca -> Jogada -> Mapa -> Bool
-minhocaSalta m (Move d) mp
- | minhocaChao m mp = 
- | otherwise = False
-
-minhocaChao :: Minhoca -> Mapa -> Bool
-minhocaChao m mp
- | posicaoMinhoca m == Nothing = False
- | otherwise = if ePosicaoMapaLivre pI mp then False else True
-    where Just (x,y) = posicaoMinhoca m
-          pI = (x+1,y) 
-=======
 nMinhoca :: NumMinhoca -> [Minhoca] -> Maybe Minhoca
 nMinhoca 0 (m:ms) = Just m
 nMinhoca n (m:ms) = if n > length (m:ms) - 1 then Nothing else nMinhoca (n-1) ms 
 
 mil = Minhoca {posicaoMinhoca = Just (7,14), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
->>>>>>> e435354970d29b5f6428235b2619a790f82811c5
+ 
+minhocaMovViva :: NumMinhoca -> Estado -> Bool
+minhocaMovViva n e 
+ | nMinhoca n (minhocasEstado e) == Nothing = False 
+ | otherwise = let Just m = nMinhoca n (minhocasEstado e) 
+               in if estaViva m then True else False
+
+estaViva :: Minhoca -> Bool
+estaViva m = if vidaMinhoca m == Morta 
+             then False
+             else let (Viva n) = vidaMinhoca m 
+                  in n >= 0 && n <= 100 
 
