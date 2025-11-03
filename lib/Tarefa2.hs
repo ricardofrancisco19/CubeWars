@@ -24,8 +24,8 @@ efetuaJogada n (Dispara ta d) e
  | ta == Jetpack = if dispValido n (Dispara Jetpack d) e && validaEstado e then e {minhocasEstado = usaJetEscav n (minhocasEstado e) e (Dispara Jetpack d)} else e
  | ta == Escavadora = if dispValido n (Dispara Escavadora d) e && validaEstado e then e {minhocasEstado = usaJetEscav n (minhocasEstado e) e (Dispara Escavadora d) , mapaEstado = destroiPosicao pd (mapaEstado e)} else e
  | ta == Bazuca = if dispValido n (Dispara Bazuca d) e && validaEstado e then e {objetosEstado = usaBazuca n e (Dispara Bazuca d), minhocasEstado = reduzMunicao n (minhocasEstado e) (Dispara Bazuca d)} else e
- | ta == Mina = if dispValido n (Dispara Mina d) e && validaEstado e then e {objetosEstado = usaMinaDina n e (Dispara Mina d), minhocasEstado = reduzMunicao n (minhocasEstado e) (Dispara Mina d)} else e
- | ta == Dinamite = undefined
+ | ta == Mina = if dispValido n (Dispara Mina d) e && validaEstado e then e {objetosEstado = usadisparo n e (Dispara Mina d), minhocasEstado = reduzMunicao n (minhocasEstado e) (Dispara Mina d)} else e
+ | ta == Dinamite = if dispValido n (Dispara Dinamite d) e && validaEstado e then e {objetosEstado = usadisparo n e (Dispara Dinamite d), minhocasEstado = reduzMunicao n (minhocasEstado e) (Dispara Dinamite d)} else e
  | otherwise = e 
     where Just m = nMinhoca n (minhocasEstado e) 
           Just p = posicaoMinhoca m
@@ -56,28 +56,22 @@ usaJetEscav 0 (m:ms) e (Dispara ta d)
           Just t = encontraPosicaoMatriz pd (mapaEstado e)
 usaJetEscav n (m:ms) e (Dispara ta d) = m : usaJetEscav (n-1) ms e (Dispara ta d)
 
-usaMinaDina :: NumMinhoca -> Estado -> Jogada -> [Objeto]
-usaMinaDina n e (Dispara ta d)
+usadisparo :: NumMinhoca -> Estado -> Jogada -> [Objeto]
+usadisparo n e (Dispara ta d)
  | ta == Mina = if ePosicaoEstadoLivre pd e then disM : (objetosEstado e) else (disM {posicaoDisparo = p}) : (objetosEstado e)
- | ta == Dinamite = undefined
+ | ta == Dinamite = if ePosicaoEstadoLivre pd e then disD : (objetosEstado e) else (disD {posicaoDisparo = p}) : (objetosEstado e)
     where Just m = nMinhoca n (minhocasEstado e) 
           Just p = posicaoMinhoca m 
           pd = movePosicao d p
-          disM = Disparo {posicaoDisparo = ateChao pd e, direcaoDisparo = Norte, tipoDisparo = Mina, tempoDisparo = Nothing, donoDisparo = n}
+          disM = Disparo {posicaoDisparo = pd, direcaoDisparo = d, tipoDisparo = ta, tempoDisparo = Nothing, donoDisparo = n}
+          disD = Disparo {posicaoDisparo = pd, direcaoDisparo = d, tipoDisparo = ta, tempoDisparo = Just 4, donoDisparo = n}
 
-ateChao :: Posicao -> Estado -> Posicao
-ateChao (x,y) e = let pa = posicaoAbaixo (x,y) 
-                  in if ePosicaoEstadoLivre pa e then ateChao (x+1,y) e else (x,y)  
 
 usaBazuca :: NumMinhoca -> Estado -> Jogada -> [Objeto]
-usaBazuca n e (Dispara Bazuca d) = if (ateColidir p d e) == Nothing then [] else (Disparo {posicaoDisparo = pd, direcaoDisparo = d, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = n}) : (objetosEstado e)
+usaBazuca n e (Dispara Bazuca d) = (Disparo {posicaoDisparo = pd, direcaoDisparo = d, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = n}) : (objetosEstado e)
     where Just m = nMinhoca n (minhocasEstado e) 
           Just p = posicaoMinhoca m
-          Just pd = ateColidir p d e
-
-ateColidir :: Posicao -> Direcao -> Estado -> Maybe Posicao
-ateColidir (x,y) d e = if ePosicaoEstadoLivre ps e then ateColidir ps d e else if ePosicaoMatrizValida ps (mapaEstado e) then Just ps else Nothing 
-    where ps = movePosicao d (x,y)
+          pd = movePosicao d p
 
 reduzMunicao :: NumMinhoca -> [Minhoca] -> Jogada -> [Minhoca]
 reduzMunicao 0 (m:ms) (Dispara ta d)
