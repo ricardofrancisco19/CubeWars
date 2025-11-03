@@ -50,7 +50,7 @@ eTerrenoOpaco t = if t == Terra || t == Pedra then True else False
 ePosicaoMapaLivre :: Posicao -> Mapa -> Bool
 ePosicaoMapaLivre p m =
     let (Just t) = encontraPosicaoMatriz p m
-    in if eTerrenoOpaco t == True then False else True
+    in if ePosicaoMatrizValida p m then if eTerrenoOpaco t == True then False else True else False
 
 -- | Verifica se uma posição do estado está livre, i.e., pode ser ocupada por um objeto ou minhoca.
 --
@@ -90,7 +90,6 @@ armasMinhoca (l:ls) i = if eBarril l == True then armasMinhoca ls i else
 -- __NB__: Só terrenos @Terra@ pode ser destruídos.
 destroiPosicao :: Posicao -> Mapa -> Mapa
 destroiPosicao p m = 
-
     let (Just t) = encontraPosicaoMatriz p m
     in if eTerrenoDestrutivel t == True then atualizaPosicaoMatriz p Ar m
                                         else m
@@ -125,6 +124,7 @@ e1 = Estado
     , minhocasEstado =
         [Minhoca {posicaoMinhoca = Just (7,17), vidaMinhoca = Viva 100, jetpackMinhoca = 60, escavadoraMinhoca = 0, bazucaMinhoca = 0, minaMinhoca = 1, dinamiteMinhoca = 1}
         ,Minhoca {posicaoMinhoca = Just (8,14), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
+        ,Minhoca {posicaoMinhoca = Nothing, vidaMinhoca = Morta, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]
     }
 
