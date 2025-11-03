@@ -6,7 +6,32 @@ import Magic
 
 -- | Definir aqui os testes do grupo para a Tarefa 1
 testesTarefa1 :: [Estado]
-testesTarefa1 = todosEstados
+testesTarefa1 = [Estado
+    { mapaEstado =
+        [[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Agua,Agua,Agua,Pedra,Pedra,Pedra,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Terra,Terra]
+        ,[Agua,Agua,Agua,Terra,Terra,Terra,Pedra,Pedra,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Terra,Terra,Terra]
+        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra]
+        ]
+    , objetosEstado =
+        [Barril {posicaoBarril = (7,6), explodeBarril = False}
+        ,Barril {posicaoBarril = (8,11), explodeBarril = False}
+        ,Disparo {posicaoDisparo = (6,8), direcaoDisparo = Oeste, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
+        ,Disparo {posicaoDisparo = (6,3), direcaoDisparo = Norte, tipoDisparo = Mina, tempoDisparo = Nothing, donoDisparo = 0}
+        ,Disparo {posicaoDisparo = (4,11), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
+        ]
+    , minhocasEstado =
+        [Minhoca {posicaoMinhoca = Just (6,20), vidaMinhoca = Viva 100, jetpackMinhoca = 60, escavadoraMinhoca = 0, bazucaMinhoca = 0, minaMinhoca = 1, dinamiteMinhoca = 1}
+        ,Minhoca {posicaoMinhoca = Just (8,14), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
+        ,Minhoca {posicaoMinhoca = Nothing, vidaMinhoca = Morta, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
+        ]
+    }] ++ todosEstados 
 
 dataTarefa1 :: IO TaskData
 dataTarefa1 = do
@@ -191,7 +216,7 @@ estado37 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoInvalido2, disparoInv
 
 estado38 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoValido3, disparoValido4, barrilValido2], minhocasEstado=[minhocaValida5, minhocaValida1]} -- combinaÃ§Ã£o mÃºltipla de disparos vÃ¡lidos e barril, minhocas vÃ¡lidas
 
-estado39 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoInvalido8], minhocasEstado=[minhocaInvalida3]} -- dono invÃ¡lido + minhoca sobre barril
+estado39 = Estado{mapaEstado=mapaOk, objetosEstado=[], minhocasEstado=[minhocaInvalida3]} -- dono invÃ¡lido + minhoca sobre barril
 
 estado40 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoInvalido6, disparoValido1], minhocasEstado=[minhocaValida2]} -- bazuca perfura terreno errado + disparo vÃ¡lido
 

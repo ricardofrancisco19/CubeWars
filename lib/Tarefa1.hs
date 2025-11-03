@@ -23,7 +23,6 @@ mapaValido [] = False
 mapaValido (x:xs) = if x == [] then False else eMatrizValida (x:xs)
 
 objetosValido :: [Objeto] -> [Minhoca] -> Mapa -> Bool
-objetosValido [] _ _ = True
 objetosValido _ [] _ = True
 objetosValido [] [] _ = True 
 objetosValido obs mis m = a2 obs m && b2 obs mis && c2 obs mis
@@ -117,7 +116,6 @@ numDisparos ta i (o:os)
 
 
 minhocaValida :: [Objeto] -> [Minhoca] -> Mapa -> Bool
-minhocaValida [] _ _ = True
 minhocaValida _ [] _ = True
 minhocaValida [] [] _ = True
 minhocaValida o m mapa = a3 m mapa &&  
