@@ -3,10 +3,11 @@ module Main where
 import Labs2025
 import Tarefa3
 import Magic
+import Tarefa3
 
 -- | Definir aqui os testes do grupo para a Tarefa 3
 testesTarefa3 :: [Estado]
-testesTarefa3 = []
+testesTarefa3 = [eteste]
 
 dataTarefa3 :: IO TaskData
 dataTarefa3 = do
