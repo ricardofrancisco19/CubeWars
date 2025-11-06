@@ -11,6 +11,12 @@ import Data.Either
 
 import Labs2025
 
+import Tarefa2
+
+import Tarefa1
+
+import Tarefa0_2025 
+
 type Dano = Int
 type Danos = [(Posicao,Dano)]
 
@@ -24,7 +30,13 @@ avancaEstado e@(Estado mapa objetos minhocas) = foldr aplicaDanos e' danoss
 
 -- | Para um dado estado, dado o índice de uma minhoca na lista de minhocas e o estado dessa minhoca, retorna o novo estado da minhoca no próximo tick.
 avancaMinhoca :: Estado -> NumMinhoca -> Minhoca -> Minhoca
-avancaMinhoca e i m = undefined
+avancaMinhoca e i m 
+ | ePosicaoEstadoLivre pa e = if encontraPosicaoMatriz pa (mapaEstado e) == Nothing then mi {posicaoMinhoca = Nothing, vidaMinhoca = Morta} else if t == Agua then mi {posicaoMinhoca = Just pa, vidaMinhoca = Morta} else mi {posicaoMinhoca = Just pa}
+ | otherwise = mi
+    where Just mi = nMinhoca i (minhocasEstado e)
+          Just pm = posicaoMinhoca mi
+          pa = posicaoAbaixo pm 
+          Just t = encontraPosicaoMatriz pa (mapaEstado e)
 
 -- | Para um dado estado, dado o índice de um objeto na lista de objetos e o estado desse objeto, retorna o novo estado do objeto no próximo tick ou, caso o objeto expluda, uma lista de posições afetadas com o dano associado.
 avancaObjeto :: Estado -> NumObjeto -> Objeto -> Either Objeto Danos
