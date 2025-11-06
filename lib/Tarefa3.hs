@@ -46,10 +46,10 @@ avancaObjeto e i o = undefined
 aplicaDanos :: Danos -> Estado -> Estado
 aplicaDanos ds e = undefined
 
-ateColidir :: Posicao -> Direcao -> Estado -> Maybe Posicao
+{-- ateColidir :: Posicao -> Direcao -> Estado -> Maybe Posicao
 ateColidir (x,y) d e = if ePosicaoEstadoLivre ps e then ateColidir ps d e else if ePosicaoMatrizValida ps (mapaEstado e) then Just ps else Nothing 
     where ps = movePosicao d (x,y)
 
 ateChao :: Posicao -> Estado -> Posicao
 ateChao (x,y) e = let pa = posicaoAbaixo (x,y) 
-                  in if ePosicaoEstadoLivre pa e then ateChao (x+1,y) e else (x,y)  
+                  in if ePosicaoEstadoLivre pa e then ateChao (x+1,y) e else (x,y) --}
