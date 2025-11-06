@@ -103,7 +103,6 @@ iiic2 (o:os) mis
               dp = donoDisparo o
 
 minhocaMax :: [Minhoca] -> Int
-minhocaMax [] = 0
 minhocaMax mis = (length mis) - 1 
 
 numDisparos :: TipoArma -> NumMinhoca -> [Objeto] -> Int
