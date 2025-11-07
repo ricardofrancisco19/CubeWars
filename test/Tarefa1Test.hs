@@ -17,432 +17,220 @@ dataTarefa1 = do
 main :: IO ()
 main = runFeedback =<< dataTarefa1
 
--- =====================================================================
--- 1. Mapa: várias condições
--- =====================================================================
+mapaOk = [[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+    ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+    ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+    ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+    ,[Terra,Terra,Terra,Terra,Terra,Ar,Ar,Ar,Ar,Ar]
+    ,[Terra,Terra,Terra,Terra,Terra,Pedra,Pedra,Agua,Agua,Agua]
+    ]
 
--- 1.a Mapa não vazio e válido (válido)
-estado1a_mapaValido :: Estado
-estado1a_mapaValido = Estado
-  { mapaEstado = [ [Ar, Ar, Ar, Ar]
-                 , [Terra, Terra, Pedra, Agua]
-                 , [Ar, Ar, Ar, Terra] ]
-  , objetosEstado = []
-  , minhocasEstado = []
-  }
+mapaVazio = []
 
--- 1.a Mapa vazio (inválido)
--- Note: tipo Estado ainda é construível, mas representa mapa inválido para validação
-estado1a_mapaVazio :: Estado
-estado1a_mapaVazio = Estado
-  { mapaEstado = []
-  , objetosEstado = []
-  , minhocasEstado = []
-  }
-
--- 1.b Mapa não rectângular (linhas com comprimentos diferentes) (inválido)
-estado1b_mapaNaoRetangular :: Estado
-estado1b_mapaNaoRetangular = Estado
-  { mapaEstado = [ [Ar, Ar, Ar]
-                 , [Ar, Terra, Pedra, Agua] -- linha com comprimento diferente
-                 ]
-  , objetosEstado = []
-  , minhocasEstado = []
-  }
-
--- 1.c Mapa com todos terrenos válidos (Ar,Agua,Terra,Pedra) (válido)
-estado1c_terrenosValidos :: Estado
-estado1c_terrenosValidos = Estado
-  { mapaEstado = [ [Ar, Agua, Terra, Pedra]
-                 , [Ar, Ar, Terra, Ar] ]
-  , objetosEstado = []
-  , minhocasEstado = []
-  }
-
--- =====================================================================
--- 2. Objetos: validações específicas
--- =====================================================================
-
--- 2.a.i Objeto (barril) com posição válida e livre (válido)
-estado2a1_barrilValido :: Estado
-estado2a1_barrilValido = Estado
-  { mapaEstado = replicate 5 (replicate 5 Ar)
-  , objetosEstado = [ Barril { posicaoBarril = (2,2), explodeBarril = False } ]
-  , minhocasEstado = []
-  }
-
--- 2.a.i Barril com posição ocupada por outra barril (inválido)
-estado2a1_barrilSobreOutroBarril :: Estado
-estado2a1_barrilSobreOutroBarril = Estado
-  { mapaEstado = replicate 5 (replicate 5 Ar)
-  , objetosEstado = [ Barril { posicaoBarril = (1,1), explodeBarril = False }
-                    , Barril { posicaoBarril = (1,1), explodeBarril = False } ]
-  , minhocasEstado = []
-  }
-
--- 2.a.i Barril em posição ocupada por minhoca (inválido)
-estado2a1_barrilSobreMinhoca :: Estado
-estado2a1_barrilSobreMinhoca = Estado
-  { mapaEstado = replicate 5 (replicate 5 Ar)
-  , objetosEstado = [ Barril { posicaoBarril = (2,2), explodeBarril = False } ]
-  , minhocasEstado =
-      [ Minhoca { posicaoMinhoca = Just (2,2), vidaMinhoca = Viva 100
-                , jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1
-                , minaMinhoca = 1, dinamiteMinhoca = 1 } ]
-  }
-
--- 2.a.ii Mina/dinamite em posição ocupada por barril (inválido)
--- Representamos minas/dinamites como Disparo com tipo Mina/Dinamite e tempo (segundo especificação)
-estado2a2_minaEmBarril :: Estado
-estado2a2_minaEmBarril = Estado
-  { mapaEstado = replicate 5 (replicate 5 Ar)
-  , objetosEstado =
-      [ Barril { posicaoBarril = (3,3), explodeBarril = False }
-      , Disparo { posicaoDisparo = (3,3), direcaoDisparo = Norte
-                , tipoDisparo = Mina, tempoDisparo = Nothing, donoDisparo = 0 } ]
-  , minhocasEstado = []
-  }
-
--- 2.a.ii Mina/dinamite em posição livre (válido)
-estado2a2_minaValida :: Estado
-estado2a2_minaValida = Estado
-  { mapaEstado = replicate 5 (replicate 5 Ar)
-  , objetosEstado =
-      [ Disparo { posicaoDisparo = (1,1), direcaoDisparo = Sul
-                , tipoDisparo = Mina, tempoDisparo = Nothing, donoDisparo = 0 } ]
-  , minhocasEstado = [Minhoca { posicaoMinhoca = Just (0,0), vidaMinhoca = Viva 100
-                              , jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1
-                              , minaMinhoca = 1, dinamiteMinhoca = 1 }]
-  }
-
--- 2.c.i Disparo de Jetpack (inválido: não devem existir disparos de Jetpack)
-estado2c1_disparoJetpack :: Estado
-estado2c1_disparoJetpack = Estado
-  { mapaEstado = replicate 5 (replicate 5 Ar)
-  , objetosEstado =
-      [ Disparo { posicaoDisparo = (2,2), direcaoDisparo = Este
-                , tipoDisparo = Jetpack, tempoDisparo = Nothing, donoDisparo = 0 } ]
-  , minhocasEstado =
-      [Minhoca { posicaoMinhoca = Just (0,0), vidaMinhoca = Viva 100
-               , jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1
-               , minaMinhoca = 1, dinamiteMinhoca = 1 }]
-  }
-
--- 2.c.ii Coerência do tempo do disparo: Bazuca sem tempo (tempoDisparo == Nothing) (válido)
-estado2c2_bazucaValida :: Estado
-estado2c2_bazucaValida = Estado
-  { mapaEstado = replicate 5 (replicate 5 Ar)
-  , objetosEstado =
-      [ Disparo { posicaoDisparo = (1,0), direcaoDisparo = Este
-                , tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0 } ]
-  , minhocasEstado = [Minhoca { posicaoMinhoca = Just (0,0), vidaMinhoca = Viva 100
-                              , jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1
-                              , minaMinhoca = 1, dinamiteMinhoca = 1 }]
-  }
-
--- 2.c.ii Bazuca com tempo (inválido)
-estado2c2_bazucaComTempo :: Estado
-estado2c2_bazucaComTempo = Estado
-  { mapaEstado = replicate 5 (replicate 5 Ar)
-  , objetosEstado =
-      [ Disparo { posicaoDisparo = (1,1), direcaoDisparo = Norte
-                , tipoDisparo = Bazuca, tempoDisparo = Just 3, donoDisparo = 0 } ]
-  , minhocasEstado = []
-  }
-
--- 2.c.ii Mina com tempo 0..2 (válido)
-estado2c2_minaTempoValido :: Estado
-estado2c2_minaTempoValido = Estado
-  { mapaEstado = replicate 5 (replicate 5 Ar)
-  , objetosEstado =
-      [ Disparo { posicaoDisparo = (2,1), direcaoDisparo = Sul
-                , tipoDisparo = Mina, tempoDisparo = Just 2, donoDisparo = 0 } ]
-  , minhocasEstado = []
-  }
-
--- 2.c.ii Mina com tempo 3 (inválido)
-estado2c2_minaTempoInvalido :: Estado
-estado2c2_minaTempoInvalido = Estado
-  { mapaEstado = replicate 5 (replicate 5 Ar)
-  , objetosEstado =
-      [ Disparo { posicaoDisparo = (2,1), direcaoDisparo = Sul
-                , tipoDisparo = Mina, tempoDisparo = Just 3, donoDisparo = 0 } ]
-  , minhocasEstado = []
-  }
-
--- 2.c.ii Dinamite com tempo 0..4 (válido)
-estado2c2_dinamiteTempoValido :: Estado
-estado2c2_dinamiteTempoValido = Estado
-  { mapaEstado = replicate 5 (replicate 5 Ar)
-  , objetosEstado =
-      [ Disparo { posicaoDisparo = (0,1), direcaoDisparo = Oeste
-                , tipoDisparo = Dinamite, tempoDisparo = Just 4, donoDisparo = 0 } ]
-  , minhocasEstado = []
-  }
-
--- 2.c.ii Dinamite com tempo 5 (inválido)
-estado2c2_dinamiteTempoInvalido :: Estado
-estado2c2_dinamiteTempoInvalido = Estado
-  { mapaEstado = replicate 5 (replicate 5 Ar)
-  , objetosEstado =
-      [ Disparo { posicaoDisparo = (0,1), direcaoDisparo = Oeste
-                , tipoDisparo = Dinamite, tempoDisparo = Just 5, donoDisparo = 0 } ]
-  , minhocasEstado = []
-  }
-
--- 2.c.iii Disparo com dono inválido (índice fora da lista) (inválido)
-estado2c3_donoInvalido :: Estado
-estado2c3_donoInvalido = Estado
-  { mapaEstado = replicate 5 (replicate 5 Ar)
-  , objetosEstado =
-      [ Disparo { posicaoDisparo = (1,1), direcaoDisparo = Norte
-                , tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 5 } ] -- não existe minhoca 5
-  , minhocasEstado =
-      [Minhoca { posicaoMinhoca = Just (0,0), vidaMinhoca = Viva 100
-               , jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1
-               , minaMinhoca = 1, dinamiteMinhoca = 1 }]
-  }
-
--- 2.c.iii Mesmo dono com dois disparos do mesmo tipo (inválido)
-estado2c3_donoDoisBazucas :: Estado
-estado2c3_donoDoisBazucas = Estado
-  { mapaEstado = replicate 5 (replicate 5 Ar)
-  , objetosEstado =
-      [ Disparo { posicaoDisparo = (1,0), direcaoDisparo = Este
-                , tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0 }
-      , Disparo { posicaoDisparo = (2,0), direcaoDisparo = Este
-                , tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0 } ]
-  , minhocasEstado =
-      [Minhoca { posicaoMinhoca = Just (0,0), vidaMinhoca = Viva 100
-               , jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1
-               , minaMinhoca = 1, dinamiteMinhoca = 1 }]
-  }
-
--- =====================================================================
--- 3. Minhocas: todas as subcondições
--- =====================================================================
-
--- 3.a Minhoca sem posição (Nothing) é válida (válido)
-estado3a_minSemPosicaoValida :: Estado
-estado3a_minSemPosicaoValida = Estado
-  { mapaEstado = replicate 5 (replicate 5 Ar)
-  , objetosEstado = []
-  , minhocasEstado =
-      [Minhoca { posicaoMinhoca = Nothing, vidaMinhoca = Morta
-               , jetpackMinhoca = 0, escavadoraMinhoca = 0, bazucaMinhoca = 0
-               , minaMinhoca = 0, dinamiteMinhoca = 0 } ]
-  }
-
--- 3.a Minhoca com posição fora do mapa (inválido)
-estado3a_minForaMapa :: Estado
-estado3a_minForaMapa = Estado
-  { mapaEstado = replicate 3 (replicate 3 Ar)
-  , objetosEstado = []
-  , minhocasEstado =
-      [Minhoca { posicaoMinhoca = Just (10,10), vidaMinhoca = Viva 50
-               , jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1
-               , minaMinhoca = 1, dinamiteMinhoca = 1 } ]
-  }
-
--- 3.b Minhoca em posição ocupada por barril (inválido)
-estado3b_minEmBarril :: Estado
-estado3b_minEmBarril = Estado
-  { mapaEstado = replicate 5 (replicate 5 Ar)
-  , objetosEstado = [ Barril { posicaoBarril = (2,2), explodeBarril = False } ]
-  , minhocasEstado =
-      [Minhoca { posicaoMinhoca = Just (2,2), vidaMinhoca = Viva 100
-               , jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1
-               , minaMinhoca = 1, dinamiteMinhoca = 1 } ]
-  }
-
--- 3.b Minhoca em posição ocupada por outra minhoca (inválido)
-estado3b_minEmOutraMinhoca :: Estado
-estado3b_minEmOutraMinhoca = Estado
-  { mapaEstado = replicate 5 (replicate 5 Ar)
-  , objetosEstado = []
-  , minhocasEstado =
-      [ Minhoca { posicaoMinhoca = Just (1,1), vidaMinhoca = Viva 100
-                , jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1
-                , minaMinhoca = 1, dinamiteMinhoca = 1 }
-      , Minhoca { posicaoMinhoca = Just (1,1), vidaMinhoca = Viva 80
-                , jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1
-                , minaMinhoca = 1, dinamiteMinhoca = 1 } ]
-  }
-
--- 3.c Minhoca sem posição deve estar morta (válido)
-estado3c_semPosicaoMortas :: Estado
-estado3c_semPosicaoMortas = Estado
-  { mapaEstado = replicate 4 (replicate 4 Ar)
-  , objetosEstado = []
-  , minhocasEstado =
-      [Minhoca { posicaoMinhoca = Nothing, vidaMinhoca = Morta
-               , jetpackMinhoca = 0, escavadoraMinhoca = 0, bazucaMinhoca = 0
-               , minaMinhoca = 0, dinamiteMinhoca = 0 }]
-  }
-
--- 3.c Minhoca sem posição mas viva (inválido)
-estado3c_semPosicaoViva :: Estado
-estado3c_semPosicaoViva = Estado
-  { mapaEstado = replicate 4 (replicate 4 Ar)
-  , objetosEstado = []
-  , minhocasEstado =
-      [Minhoca { posicaoMinhoca = Nothing, vidaMinhoca = Viva 50
-               , jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1
-               , minaMinhoca = 1, dinamiteMinhoca = 1 }]
-  }
-
--- 3.c Minhoca em água tem de estar Morta (válido)
-estado3c_emAguaMorta :: Estado
-estado3c_emAguaMorta = Estado
-  { mapaEstado = [ [Ar, Ar, Ar]
-                 , [Ar, Agua, Ar]
-                 , [Ar, Ar, Ar] ]
-  , objetosEstado = []
-  , minhocasEstado =
-      [Minhoca { posicaoMinhoca = Just (1,1), vidaMinhoca = Morta
-               , jetpackMinhoca = 0, escavadoraMinhoca = 0, bazucaMinhoca = 0
-               , minaMinhoca = 0, dinamiteMinhoca = 0 }]
-  }
-
--- 3.c Minhoca em água mas viva (inválido)
-estado3c_emAguaViva :: Estado
-estado3c_emAguaViva = Estado
-  { mapaEstado = [ [Ar, Ar, Ar]
-                 , [Ar, Agua, Ar]
-                 , [Ar, Ar, Ar] ]
-  , objetosEstado = []
-  , minhocasEstado =
-      [Minhoca { posicaoMinhoca = Just (1,1), vidaMinhoca = Viva 50
-               , jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1
-               , minaMinhoca = 1, dinamiteMinhoca = 1 }]
-  }
-
--- 3.d Quando viva, vida entre 0 e 100 (válido)
-estado3d_vidaValida :: Estado
-estado3d_vidaValida = Estado
-  { mapaEstado = replicate 5 (replicate 5 Ar)
-  , objetosEstado = []
-  , minhocasEstado =
-      [Minhoca { posicaoMinhoca = Just (0,0), vidaMinhoca = Viva 0
-               , jetpackMinhoca = 0, escavadoraMinhoca = 0, bazucaMinhoca = 0
-               , minaMinhoca = 0, dinamiteMinhoca = 0 }
-      ,Minhoca { posicaoMinhoca = Just (1,1), vidaMinhoca = Viva 100
-               , jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1
-               , minaMinhoca = 1, dinamiteMinhoca = 1 } ]
-  }
-
--- 3.d Vida viva fora do intervalo (inválido)
-estado3d_vidaInvalida :: Estado
-estado3d_vidaInvalida = Estado
-  { mapaEstado = replicate 5 (replicate 5 Ar)
-  , objetosEstado = []
-  , minhocasEstado =
-      [Minhoca { posicaoMinhoca = Just (0,0), vidaMinhoca = Viva 150
-               , jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1
-               , minaMinhoca = 1, dinamiteMinhoca = 1 } ]
-  }
-
--- 3.e Municoes >= 0 (válido)
-estado3e_municoesValidas :: Estado
-estado3e_municoesValidas = Estado
-  { mapaEstado = replicate 5 (replicate 5 Ar)
-  , objetosEstado = []
-  , minhocasEstado =
-      [Minhoca { posicaoMinhoca = Just (2,2), vidaMinhoca = Viva 80
-               , jetpackMinhoca = 0, escavadoraMinhoca = 0, bazucaMinhoca = 0
-               , minaMinhoca = 0, dinamiteMinhoca = 0 }]
-  }
-
--- 3.e Municoes negativas (inválido)
-estado3e_municoesInvalidas :: Estado
-estado3e_municoesInvalidas = Estado
-  { mapaEstado = replicate 5 (replicate 5 Ar)
-  , objetosEstado = []
-  , minhocasEstado =
-      [Minhoca { posicaoMinhoca = Just (2,2), vidaMinhoca = Viva 80
-               , jetpackMinhoca = -1, escavadoraMinhoca = 0, bazucaMinhoca = 0
-               , minaMinhoca = 0, dinamiteMinhoca = 0 }]
-  }
-
--- =====================================================================
--- Estados compostos que testam várias condições em conjunto
--- =====================================================================
-
--- Estado misto com múltiplas falhas (ex.: mapa válido, mas disparo inválido e minhoca em água viva)
-estado_misto_variasFalhas :: Estado
-estado_misto_variasFalhas = Estado
-  { mapaEstado =
-      [ [Ar, Ar, Ar, Ar]
-      , [Ar, Agua, Ar, Ar]
-      , [Ar, Ar, Ar, Ar] ]
-  , objetosEstado =
-      [ Disparo { posicaoDisparo = (1,1), direcaoDisparo = Norte
-                , tipoDisparo = Jetpack, tempoDisparo = Nothing, donoDisparo = 0 } -- inválido
-      , Disparo { posicaoDisparo = (0,0), direcaoDisparo = Este
-                , tipoDisparo = Bazuca, tempoDisparo = Just 2, donoDisparo = 0 } -- inválido (bazuca com tempo)
-      ]
-  , minhocasEstado =
-      [Minhoca { posicaoMinhoca = Just (1,1), vidaMinhoca = Viva 50
-               , jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1
-               , minaMinhoca = 1, dinamiteMinhoca = 1 } ] -- minhoca em agua viva -> inválido
-  }
-
--- Estado válido complexo (ex.: mapa rectangular, objetos válidos, minhocas válidas)
-estado_completo_valido :: Estado
-estado_completo_valido = Estado
-  { mapaEstado = [ [Ar, Ar, Ar, Ar, Ar]
-                 , [Ar, Terra, Terra, Ar, Ar]
-                 , [Ar, Ar, Ar, Ar, Agua] ]
-  , objetosEstado =
-      [ Disparo { posicaoDisparo = (0,1), direcaoDisparo = Este, tipoDisparo = Bazuca
-                , tempoDisparo = Nothing, donoDisparo = 0 }
-      , Barril { posicaoBarril = (4,0), explodeBarril = False } ]
-  , minhocasEstado =
-      [ Minhoca { posicaoMinhoca = Just (0,0), vidaMinhoca = Viva 100
-                , jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1
-                , minaMinhoca = 1, dinamiteMinhoca = 1 }
-      , Minhoca { posicaoMinhoca = Just (1,1), vidaMinhoca = Morta
-                , jetpackMinhoca = 0, escavadoraMinhoca = 0, bazucaMinhoca = 0
-                , minaMinhoca = 0, dinamiteMinhoca = 0 } ]
-  }
+mapaInvalido1 = [[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+    ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+    ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+    ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+    ,[Terra,Terra,Terra,Terra,Terra,Ar,Ar,Ar,Ar,Ar]
+    ,[Terra,Terra,Terra,Terra,Terra,Pedra,Pedra,Agua,Agua,Agua,Agua]
+    ]
 
 
--- =====================================================================
--- Lista de todos os estados (sem nomes)
--- =====================================================================
+mapaInvalido2 = [[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar] -- * Agora ta valido?
+    ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+    ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+    ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+    ,[Terra,Terra,Terra,Terra,Terra,Ar,Ar,Ar,Ar,Ar]
+    ,[Terra,Terra,Terra,Terra,Terra,Pedra,Pedra,Agua,Agua,Agua,Agua]
+    ]
 
-todosEstados :: [Estado]
-todosEstados =
-  [ estado1a_mapaValido
-  , estado1a_mapaVazio
-  , estado1b_mapaNaoRetangular
-  , estado1c_terrenosValidos
-  , estado2a1_barrilValido
-  , estado2a1_barrilSobreOutroBarril
-  , estado2a1_barrilSobreMinhoca
-  , estado2a2_minaEmBarril
-  , estado2a2_minaValida
-  , estado2c1_disparoJetpack
-  , estado2c2_bazucaValida
-  , estado2c2_bazucaComTempo
-  , estado2c2_minaTempoValido
-  , estado2c2_minaTempoInvalido
-  , estado2c2_dinamiteTempoValido
-  , estado2c2_dinamiteTempoInvalido
-  , estado2c3_donoInvalido
-  , estado2c3_donoDoisBazucas
-  , estado3a_minSemPosicaoValida
-  , estado3a_minForaMapa
-  , estado3b_minEmBarril
-  , estado3b_minEmOutraMinhoca
-  , estado3c_semPosicaoMortas
-  , estado3c_semPosicaoViva
-  , estado3c_emAguaMorta
-  , estado3c_emAguaViva
-  , estado3d_vidaValida
-  , estado3d_vidaInvalida
-  , estado3e_municoesValidas
-  , estado3e_municoesInvalidas
-  , estado_misto_variasFalhas
-  , estado_completo_valido
-  ]
+-- * -----------------------------------------
+-- * OBJETOS
+-- * -----------------------------------------
+
+-- DISPAROS VÃLIDOS
+disparoValido1 = Disparo{posicaoDisparo=(1,4), direcaoDisparo=Norte, tipoDisparo=Mina, tempoDisparo=Just 2, donoDisparo=0}
+disparoValido2 = Disparo{posicaoDisparo=(3,2), direcaoDisparo=Sul, tipoDisparo=Dinamite, tempoDisparo=Just 4, donoDisparo=1}
+disparoValido3 = Disparo{posicaoDisparo=(5,5), direcaoDisparo=Este, tipoDisparo=Bazuca, tempoDisparo=Nothing, donoDisparo=2}
+disparoValido4 = Disparo{posicaoDisparo=(2,3), direcaoDisparo=Norte, tipoDisparo=Bazuca, tempoDisparo=Nothing, donoDisparo=1} -- perfura terreno opaco se posiÃ§Ã£o anterior nÃ£o for opaca
+disparoValido5 = Disparo{posicaoDisparo=(0,0), direcaoDisparo=Sul, tipoDisparo=Mina, tempoDisparo=Just 0, donoDisparo=3}
+disparoValido6 = Disparo{posicaoDisparo=(4,1), direcaoDisparo=Oeste, tipoDisparo=Dinamite, tempoDisparo=Just 2, donoDisparo=0}
+
+-- DISPAROS INVÃLIDOS
+disparoInvalido1 = Disparo{posicaoDisparo=(-1,3), direcaoDisparo=Norte, tipoDisparo=Mina, tempoDisparo=Just 1, donoDisparo=0} -- fora do mapa
+disparoInvalido2 = Disparo{posicaoDisparo=(2,2), direcaoDisparo=Este, tipoDisparo=Mina, tempoDisparo=Just 0, donoDisparo=1} -- terreno opaco
+disparoInvalido3 = Disparo{posicaoDisparo=(3,3), direcaoDisparo=Norte, tipoDisparo=Jetpack, tempoDisparo=Nothing, donoDisparo=1} -- arma nÃ£o gera disparo
+disparoInvalido4 = Disparo{posicaoDisparo=(4,4), direcaoDisparo=Sul, tipoDisparo=Dinamite, tempoDisparo=Just 5, donoDisparo=2} -- tempo invÃ¡lido
+disparoInvalido5 = Disparo{posicaoDisparo=(5,5), direcaoDisparo=Norte, tipoDisparo=Mina, tempoDisparo=Just 1, donoDisparo=0} -- dono jÃ¡ tem mina ativa
+disparoInvalido6 = Disparo{posicaoDisparo=(6,6), direcaoDisparo=Sul, tipoDisparo=Bazuca, tempoDisparo=Nothing, donoDisparo=1} -- posiÃ§Ã£o anterior tambÃ©m opaca
+disparoInvalido7 = Disparo{posicaoDisparo=(1,1), direcaoDisparo=Norte, tipoDisparo=Dinamite, tempoDisparo=Nothing, donoDisparo=2} -- tempo obrigatÃ³rio para dinamite
+disparoInvalido8 = Disparo{posicaoDisparo=(2,4), direcaoDisparo=Oeste, tipoDisparo=Mina, tempoDisparo=Just 1, donoDisparo=10} -- dono invÃ¡lido (fora do Ã­ndice)
+disparoInvalido9 = Disparo{posicaoDisparo=(3,5), direcaoDisparo=Sul, tipoDisparo=Mina, tempoDisparo=Just 1, donoDisparo=0} -- mina sobre barril
+
+-- BARRIS VÃLIDOS
+barrilValido1 = Barril{posicaoBarril=(6,6),explodeBarril = False }
+barrilValido2 = Barril{posicaoBarril=(0,5),explodeBarril = False }
+barrilValido3 = Barril{posicaoBarril=(2,0),explodeBarril = False }
+
+-- BARRIS INVÃLIDOS
+barrilInvalido1 = Barril{posicaoBarril=(6,6),explodeBarril = False } -- mesma posiÃ§Ã£o que outro barril
+barrilInvalido2 = Barril{posicaoBarril=(3,2),explodeBarril = False } -- posiÃ§Ã£o ocupada por minhoca
+barrilInvalido3 = Barril{posicaoBarril=(2,2),explodeBarril = False } -- posiÃ§Ã£o em terreno opaco (opcional para teste)
+
+-- CASOS ESPECIAIS
+disparoValido7 = Disparo{posicaoDisparo=(7,7), direcaoDisparo=Norte, tipoDisparo=Mina, tempoDisparo=Just 1, donoDisparo=1} -- mÃºltiplos tipos diferentes do mesmo dono permitido
+disparoInvalido10 = Disparo{posicaoDisparo=(7,7), direcaoDisparo=Norte, tipoDisparo=Mina, tempoDisparo=Just 1, donoDisparo=1} -- repetiÃ§Ã£o do mesmo tipo jÃ¡ existente para o mesmo dono
+
+
+-- * -----------------------------------------
+-- * MINHOCAS
+-- * -----------------------------------------
+
+-- MINHOCAS VÃLIDAS
+minhocaValida1 = Minhoca{posicaoMinhoca=Just (3,0), vidaMinhoca=Morta, jetpackMinhoca=100, escavadoraMinhoca=200, bazucaMinhoca=150, minaMinhoca=3, dinamiteMinhoca=1} -- posiÃ§Ã£o vÃ¡lida, morta, muniÃ§Ãµes >= 0
+minhocaValida2 = Minhoca{posicaoMinhoca=Just (1,1), vidaMinhoca=Viva 50, jetpackMinhoca=0, escavadoraMinhoca=0, bazucaMinhoca=0, minaMinhoca=0, dinamiteMinhoca=0} -- viva, vida entre 0-100, posiÃ§Ã£o livre
+minhocaValida3 = Minhoca{posicaoMinhoca=Nothing, vidaMinhoca=Morta, jetpackMinhoca=10, escavadoraMinhoca=5, bazucaMinhoca=2, minaMinhoca=0, dinamiteMinhoca=0} -- sem posiÃ§Ã£o, obrigatoriamente morta
+minhocaValida4 = Minhoca{posicaoMinhoca=Just (2,2), vidaMinhoca=Viva 0, jetpackMinhoca=0, escavadoraMinhoca=0, bazucaMinhoca=0, minaMinhoca=0, dinamiteMinhoca=0} -- viva com vida 0 (permitido), posiÃ§Ã£o vÃ¡lida
+minhocaValida5 = Minhoca{posicaoMinhoca=Just (0,0), vidaMinhoca=Viva 100, jetpackMinhoca=50, escavadoraMinhoca=50, bazucaMinhoca=50, minaMinhoca=5, dinamiteMinhoca=2} -- posiÃ§Ã£o vÃ¡lida, vida mÃ¡xima
+
+-- MINHOCAS INVÃLIDAS
+minhocaInvalida1 = Minhoca{posicaoMinhoca=Just (3,0), vidaMinhoca=Viva 101, jetpackMinhoca=10, escavadoraMinhoca=5, bazucaMinhoca=2, minaMinhoca=0, dinamiteMinhoca=0} -- vida > 100
+minhocaInvalida2 = Minhoca{posicaoMinhoca=Just (1,1), vidaMinhoca=Viva (-1), jetpackMinhoca=10, escavadoraMinhoca=5, bazucaMinhoca=2, minaMinhoca=0, dinamiteMinhoca=0} -- vida < 0
+minhocaInvalida3 = Minhoca{posicaoMinhoca=Just (6,6), vidaMinhoca=Viva 50, jetpackMinhoca=10, escavadoraMinhoca=5, bazucaMinhoca=2, minaMinhoca=0, dinamiteMinhoca=0} -- posiÃ§Ã£o ocupada por outro barril
+minhocaInvalida4 = Minhoca{posicaoMinhoca=Just (0,0), vidaMinhoca=Viva 50, jetpackMinhoca=(-5), escavadoraMinhoca=5, bazucaMinhoca=2, minaMinhoca=0, dinamiteMinhoca=0} -- muniÃ§Ã£o negativa
+minhocaInvalida5 = Minhoca{posicaoMinhoca=Nothing, vidaMinhoca=Viva 50, jetpackMinhoca=10, escavadoraMinhoca=5, bazucaMinhoca=2, minaMinhoca=0, dinamiteMinhoca=0} -- sem posiÃ§Ã£o mas viva (invÃ¡lido)
+minhocaInvalida6 = Minhoca{posicaoMinhoca=Just (2,2), vidaMinhoca=Viva 50, jetpackMinhoca=10, escavadoraMinhoca=5, bazucaMinhoca=2, minaMinhoca=0, dinamiteMinhoca=0} -- posiÃ§Ã£o ocupada por outra minhoca
+minhocaInvalida7 = Minhoca{posicaoMinhoca=Just (1,3), vidaMinhoca=Viva 50, jetpackMinhoca=10, escavadoraMinhoca=5, bazucaMinhoca=2, minaMinhoca=0, dinamiteMinhoca=0} -- posiÃ§Ã£o em Ã¡gua mas viva (invÃ¡lido)
+
+
+-- * -----------------------------------------
+-- * ESTADOS
+-- * -----------------------------------------
+
+estado1 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoValido1, disparoValido2, barrilValido1], minhocasEstado=[minhocaValida1, minhocaValida2]} -- estado totalmente vÃ¡lido
+
+estado2 = Estado{mapaEstado=mapaVazio, objetosEstado=[disparoValido1], minhocasEstado=[minhocaValida1]} -- mapa vazio (invÃ¡lido)
+
+estado3 = Estado{mapaEstado=mapaInvalido1, objetosEstado=[disparoValido1], minhocasEstado=[minhocaValida1]} -- mapa com tamanho incorreto (invÃ¡lido)
+
+estado4 = Estado{mapaEstado=mapaInvalido2, objetosEstado=[disparoValido1], minhocasEstado=[minhocaValida1]} -- mapa com terreno invÃ¡lido (Areia)
+
+estado5 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoInvalido1], minhocasEstado=[minhocaValida1]} -- disparo fora do mapa
+
+estado6 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoInvalido2], minhocasEstado=[minhocaValida1]} -- disparo sobre terreno opaco
+
+estado7 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoInvalido3], minhocasEstado=[minhocaValida1]} -- disparo de arma instantÃ¢nea (Jetpack)
+
+estado8 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoInvalido4], minhocasEstado=[minhocaValida1]} -- tempo invÃ¡lido
+
+estado9 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoInvalido5], minhocasEstado=[minhocaValida1]} -- dono jÃ¡ tem disparo do mesmo tipo
+
+estado10 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoInvalido6], minhocasEstado=[minhocaValida1]} -- bazuca perfura terreno invÃ¡lido
+
+estado11 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoInvalido7], minhocasEstado=[minhocaValida1]} -- tempo obrigatÃ³rio faltando
+
+estado12 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoInvalido8], minhocasEstado=[minhocaValida1]} -- dono invÃ¡lido
+
+estado13 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoInvalido9], minhocasEstado=[minhocaValida1]} -- disparo sobre barril
+
+estado14 = Estado{mapaEstado=mapaOk, objetosEstado=[barrilInvalido1], minhocasEstado=[minhocaValida1]} -- barril em mesma posiÃ§Ã£o que outro
+
+estado15 = Estado{mapaEstado=mapaOk, objetosEstado=[barrilInvalido2], minhocasEstado=[minhocaValida1]} -- barril sobre minhoca
+
+estado16 = Estado{mapaEstado=mapaOk, objetosEstado=[barrilInvalido3], minhocasEstado=[minhocaValida1]} -- barril sobre terreno opaco
+
+estado17 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoValido7], minhocasEstado=[minhocaValida1]} -- mÃºltiplos disparos diferentes do mesmo dono
+
+estado18 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoInvalido10], minhocasEstado=[minhocaValida1]} -- repetiÃ§Ã£o do mesmo tipo de disparo para o mesmo dono
+
+estado19 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoValido1, barrilValido1], minhocasEstado=[minhocaInvalida1]} -- minhoca com vida > 100
+
+estado20 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoValido1, barrilValido1], minhocasEstado=[minhocaInvalida2]} -- minhoca com vida < 0
+
+estado21 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoValido1, barrilValido1], minhocasEstado=[minhocaInvalida3]} -- minhoca sobre barril
+
+estado22 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoValido1, barrilValido1], minhocasEstado=[minhocaInvalida4]} -- muniÃ§Ã£o negativa
+
+estado23 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoValido1, barrilValido1], minhocasEstado=[minhocaInvalida5]} -- minhoca sem posiÃ§Ã£o mas viva
+
+estado24 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoValido1, barrilValido1], minhocasEstado=[minhocaInvalida6]} -- posiÃ§Ã£o ocupada por outra minhoca
+
+estado25 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoValido1, barrilValido1], minhocasEstado=[minhocaInvalida7]} -- posiÃ§Ã£o em Ã¡gua mas viva
+
+estado26 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoValido2, disparoValido3], minhocasEstado=[minhocaValida3, minhocaValida4]} -- minhoca sem posiÃ§Ã£o + viva com vida 0
+
+estado27 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoInvalido1, barrilValido2], minhocasEstado=[minhocaValida1]} -- disparo fora do mapa + barril vÃ¡lido
+
+estado28 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoValido4, barrilInvalido2], minhocasEstado=[minhocaValida2]} -- disparo perfura terreno + barril sobre minhoca
+
+estado29 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoInvalido3, disparoValido5], minhocasEstado=[minhocaInvalida5]} -- disparo de arma instantÃ¢nea + minhoca sem posiÃ§Ã£o mas viva
+
+estado30 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoValido6], minhocasEstado=[minhocaInvalida6]} -- disparo vÃ¡lido + minhoca em posiÃ§Ã£o ocupada
+
+estado31 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoInvalido4], minhocasEstado=[minhocaValida5]} -- tempo invÃ¡lido + minhoca viva mÃ¡xima
+
+estado32 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoInvalido7, barrilValido3], minhocasEstado=[minhocaValida1]} -- tempo obrigatÃ³rio faltando + barril vÃ¡lido
+
+estado33 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoValido7, barrilValido1], minhocasEstado=[minhocaValida2]} -- mÃºltiplos disparos diferentes + barril vÃ¡lido
+
+estado34 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoInvalido10], minhocasEstado=[minhocaInvalida2]} -- repetiÃ§Ã£o do mesmo tipo + minhoca vida <0
+
+estado35 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoValido1, barrilInvalido3], minhocasEstado=[minhocaValida3]} -- disparo vÃ¡lido + barril sobre terreno opaco + minhoca sem posiÃ§Ã£o morta
+
+estado36 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoValido5, disparoValido6], minhocasEstado=[minhocaInvalida7]} -- disparos vÃ¡lidos + minhoca em Ã¡gua mas viva
+
+estado37 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoInvalido2, disparoInvalido9], minhocasEstado=[minhocaValida4]} -- disparo sobre terreno opaco + disparo sobre barril + minhoca viva vida 0
+
+estado38 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoValido3, disparoValido4, barrilValido2], minhocasEstado=[minhocaValida5, minhocaValida1]} -- combinaÃ§Ã£o mÃºltipla de disparos vÃ¡lidos e barril, minhocas vÃ¡lidas
+
+estado39 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoInvalido8], minhocasEstado=[minhocaInvalida3]} -- dono invÃ¡lido + minhoca sobre barril
+
+estado40 = Estado{mapaEstado=mapaOk, objetosEstado=[disparoInvalido6, disparoValido1], minhocasEstado=[minhocaValida2]} -- bazuca perfura terreno errado + disparo vÃ¡lido
+
+-- * -----------------------------------------
+-- * LISTA DE TODOS OS ESTADOS
+-- * -----------------------------------------
+
+todosEstados = [
+    estado1,
+    estado2,
+    estado3,
+    estado4,
+    estado5,
+    estado6,
+    estado7,
+    estado8,
+    estado9,
+    estado10,
+    estado11,
+    estado12,
+    estado13,
+    estado14,
+    estado15,
+    estado16,
+    estado17,
+    estado18,
+    estado19,
+    estado20,
+    estado21,
+    estado22,
+    estado23,
+    estado24,
+    estado25,
+    estado26,
+    estado27,
+    estado28,
+    estado29,
+    estado30,
+    estado31,
+    estado32,
+    estado33,
+    estado34,
+    estado35,
+    estado36,
+    estado37,
+    estado38,
+    estado39,
+    estado40
+    ]
+

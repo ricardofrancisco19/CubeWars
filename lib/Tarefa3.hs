@@ -40,16 +40,28 @@ avancaMinhoca e i m
 
 -- | Para um dado estado, dado o índice de um objeto na lista de objetos e o estado desse objeto, retorna o novo estado do objeto no próximo tick ou, caso o objeto expluda, uma lista de posições afetadas com o dano associado.
 avancaObjeto :: Estado -> NumObjeto -> Objeto -> Either Objeto Danos
-avancaObjeto e i o = undefined
+avancaObjeto e i o
+ | eBarril o = avancaBarril e i o
+
+avancaBarril :: Estado -> NumObjeto -> Objeto -> Either Objeto Danos
+avancaBarril e i o
+ | eBarril o = if explodeBarril o then undefined else if ePosicaoEstadoLivre pa e && ePosicaoMatrizValida pa (mapaEstado e) then Left (o {explodeBarril = True}) else Left o
+    where pa = posicaoAbaixo (posicaoBarril o)
 
 -- | Para uma lista de posições afetadas por uma explosão, recebe um estado e calcula o novo estado em que esses danos são aplicados.
 aplicaDanos :: Danos -> Estado -> Estado
 aplicaDanos ds e = undefined
 
-{-- ateColidir :: Posicao -> Direcao -> Estado -> Maybe Posicao
-ateColidir (x,y) d e = if ePosicaoEstadoLivre ps e then ateColidir ps d e else if ePosicaoMatrizValida ps (mapaEstado e) then Just ps else Nothing 
-    where ps = movePosicao d (x,y)
-
-ateChao :: Posicao -> Estado -> Posicao
-ateChao (x,y) e = let pa = posicaoAbaixo (x,y) 
-                  in if ePosicaoEstadoLivre pa e then ateChao (x+1,y) e else (x,y) --}
+danosTodos :: Objeto -> Danos
+danosTodos o
+ | eBarril o = undefined
+ | ta == Mina = [((movePosicao Norte ta),10),
+                 ((movePosicao Este ta),10),
+                 ((movePosicao Sul ta),10),
+                 ((movePosicao Oeste ta),10),
+                 (ta,30)]
+ | ta == Dinamite = undefined
+ | ta == Bazuca = undefined
+    where ta = tipoDisparo o
+          pb = posicaoBarril o
+          pd = posicaoDisparo

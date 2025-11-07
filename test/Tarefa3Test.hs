@@ -7,7 +7,7 @@ import Tarefa3
 
 -- | Definir aqui os testes do grupo para a Tarefa 3
 testesTarefa3 :: [Estado]
-testesTarefa3 = [eteste]
+testesTarefa3 = [eTB]
 
 dataTarefa3 :: IO TaskData
 dataTarefa3 = do
@@ -17,3 +17,18 @@ dataTarefa3 = do
 
 main :: IO ()
 main = runFeedback =<< dataTarefa3
+
+eTB = Estado
+    { mapaEstado =
+        [[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ]
+    , objetosEstado =
+        [Barril {posicaoBarril = (0,0), explodeBarril = False}
+        ]
+    , minhocasEstado =
+        []
+    }

@@ -18,13 +18,36 @@ validaEstado e = mapaValido m && objetosValido o mi m && minhocaValida o mi m
               o = objetosEstado e
               mi = minhocasEstado e
 
+eteste2 = Estado
+    { mapaEstado =
+        [[Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar]
+        ]
+    , objetosEstado =
+        [Disparo {posicaoDisparo = (0,1), direcaoDisparo = Oeste, tipoDisparo = Dinamite, tempoDisparo = Just 5, donoDisparo = 0}
+        ]
+    , minhocasEstado =
+        []
+    }
+
+mapateste=  [[Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar]
+        ]
+
+objetosteste = [Disparo {posicaoDisparo = (0,1), direcaoDisparo = Oeste, tipoDisparo = Dinamite, tempoDisparo = Just 5, donoDisparo = 0}
+        ] 
+
 mapaValido :: Mapa -> Bool
 mapaValido [] = False
 mapaValido (x:xs) = if x == [] then False else eMatrizValida (x:xs)
 
 objetosValido :: [Objeto] -> [Minhoca] -> Mapa -> Bool
-objetosValido _ [] _ = True
-objetosValido [] [] _ = True 
 objetosValido obs mis m = a2 obs m && b2 obs mis && c2 obs mis
 
 a2 :: [Objeto] -> Mapa -> Bool
@@ -115,8 +138,6 @@ numDisparos ta i (o:os)
 
 
 minhocaValida :: [Objeto] -> [Minhoca] -> Mapa -> Bool
-minhocaValida _ [] _ = True
-minhocaValida [] [] _ = True
 minhocaValida o m mapa = a3 m mapa &&  
                          b3 m o &&
                          c3 m mapa &&
