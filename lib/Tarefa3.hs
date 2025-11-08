@@ -57,6 +57,10 @@ avancaMina e i o
     where pa = posicaoAbaixo (posicaoDisparo o)
           Just td = tempoDisparo o
 
+posicoesDanos :: Danos -> [Posicao]
+posicoesDanos [] = []
+posicoesDanos (d:ds) = (fst d) : posicoesDanos ds
+
 -- | Para uma lista de posições afetadas por uma explosão, recebe um estado e calcula o novo estado em que esses danos são aplicados.
 aplicaDanos :: Danos -> Estado -> Estado
 aplicaDanos [] e = e
@@ -70,8 +74,5 @@ danosMina o m
                                 ((movePosicao Sul dm),10),
                                 ((movePosicao Oeste dm),10),
                                 (dm,30)]
- | otherwise = [((-1,-1),0)]
+ | otherwise = []
     where dm = posicaoDisparo o
-
-{--danosBarrilBazuca :: Objeto ->  Mapa -> Danos
-danosBarrilBazuca--}
