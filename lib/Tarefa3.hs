@@ -61,11 +61,11 @@ posicoesDanos :: Danos -> [Posicao]
 posicoesDanos [] = []
 posicoesDanos (d:ds) = (fst d) : posicoesDanos ds
 
-ativaMina :: Objeto -> Danos -> [Minhoca] -> Mapa -> Bool
+{-- ativaMina :: Objeto -> Danos -> [Minhoca] -> Mapa -> Bool
 ativaMina o ds (m:ms) ma = 
     let ad = posicoesDanos (danosMina o ma)
         xs = zip [0..] (m:ms)
-    in if elem (posicaoMinhoca m) ad then undefined else undefined   
+    in if elem (posicaoMinhoca m) ad then undefined else undefined --}   
 
 -- | Para uma lista de posições afetadas por uma explosão, recebe um estado e calcula o novo estado em que esses danos são aplicados.
 aplicaDanos :: Danos -> Estado -> Estado
