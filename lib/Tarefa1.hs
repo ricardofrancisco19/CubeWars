@@ -29,7 +29,7 @@ a2 :: [Objeto] -> Mapa -> Bool
 a2 [] _ = True
 a2 (o:os) m
  | eBarril o == True = if ePosicaoMatrizValida (posicaoBarril o) m && ePosicaoMapaLivre (posicaoBarril o) m then a2 os m else False
- | tipoDisparo o == Bazuca = if ePosicaoMatrizValida (posicaoDisparo o) m then if eTerrenoOpaco te == True then if eTerrenoOpaco ta == True then False else True else True else False
+ | tipoDisparo o == Bazuca = if ePosicaoMatrizValida (posicaoDisparo o) m then if encontraPosicaoMatriz (posicaoDisparo o) m == Nothing || encontraPosicaoMatriz (posicaoAnterior (posicaoDisparo o) (direcaoDisparo o)) m == Nothing then False else if eTerrenoOpaco te == True then if eTerrenoOpaco ta == True then False else True else True else False
  | otherwise = if ePosicaoMatrizValida (posicaoDisparo o) m && ePosicaoMapaLivre (posicaoDisparo o) m then a2 os m else False
         where Just te = encontraPosicaoMatriz (posicaoDisparo o) m 
               Just ta = encontraPosicaoMatriz (posicaoAnterior (posicaoDisparo o) (direcaoDisparo o)) m
