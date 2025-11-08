@@ -90,9 +90,9 @@ armasMinhoca (l:ls) i = if eBarril l == True then armasMinhoca ls i else
 -- __NB__: Só terrenos @Terra@ pode ser destruídos.
 destroiPosicao :: Posicao -> Mapa -> Mapa
 destroiPosicao p m = 
-    let (Just t) = encontraPosicaoMatriz p m
-    in if eTerrenoDestrutivel t == True then atualizaPosicaoMatriz p Ar m
-                                        else m
+    if ePosicaoMatrizValida p m then if eTerrenoDestrutivel t then atualizaPosicaoMatriz p Ar m
+                                     else m else m
+    where (Just t) = encontraPosicaoMatriz p m
 
 
 -- Adiciona um novo objeto a um estado.
