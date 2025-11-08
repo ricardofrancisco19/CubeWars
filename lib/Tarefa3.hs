@@ -76,3 +76,73 @@ danosMina o m
                                 (dm,30)]
  | otherwise = []
     where dm = posicaoDisparo o
+
+danosBarril :: Objeto ->  Mapa -> Danos
+danosBarril o m 
+ | ePosicaoMatrizValida dbr m = [((moveDirecoesPosicao [Oeste,Oeste] dbr),10),
+                                ((moveDirecoesPosicao [Norte,Norte] dbr),10),
+                                ((moveDirecoesPosicao [Este,Este] dbr),10),
+                                ((moveDirecoesPosicao [Sul,Sul] dbr),10),
+                                ((movePosicao Noroeste dbr),20),
+                                ((movePosicao Nordeste dbr),20),
+                                ((movePosicao Sudeste dbr),20),
+                                ((movePosicao Sudoeste dbr),20),
+                                ((movePosicao Oeste dbr),30),
+                                ((movePosicao Norte dbr),30),
+                                ((movePosicao Este dbr),30),
+                                ((movePosicao Sul dbr),30),
+                                (dbr,50)]
+ | otherwise = []
+    where dbr = posicaoBarril o
+
+danosBazuca :: Objeto ->  Mapa -> Danos
+danosBazuca o m 
+ | ePosicaoMatrizValida dbz m = [((moveDirecoesPosicao [Oeste,Oeste] dbz),10),
+                                ((moveDirecoesPosicao [Norte,Norte] dbz),10),
+                                ((moveDirecoesPosicao [Este,Este] dbz),10),
+                                ((moveDirecoesPosicao [Sul,Sul] dbz),10),
+                                ((movePosicao Noroeste dbz),20),
+                                ((movePosicao Nordeste dbz),20),
+                                ((movePosicao Sudeste dbz),20),
+                                ((movePosicao Sudoeste dbz),20),
+                                ((movePosicao Oeste dbz),30),
+                                ((movePosicao Norte dbz),30),
+                                ((movePosicao Este dbz),30),
+                                ((movePosicao Sul dbz),30),
+                                (dbz,50)]
+ | otherwise = []
+    where dbz = posicaoDisparo o
+
+danosDinamite :: Objeto -> Mapa -> Danos
+danosDinamite o m 
+ | ePosicaoMatrizValida dd m = [((moveDirecoesPosicao [Oeste,Oeste,Oeste] dd),10),
+                                ((moveDirecoesPosicao [Norte,Norte,Norte] dd),10),
+                                ((moveDirecoesPosicao [Este,Este,Este] dd),10),
+                                ((moveDirecoesPosicao [Sul,Sul,Sul] dd),10),
+                                ((moveDirecoesPosicao [Noroeste,Noroeste] dd),10),
+                                ((moveDirecoesPosicao [Nordeste,Nordeste] dd),10),
+                                ((moveDirecoesPosicao [Sudeste,Sudeste] dd),10),
+                                ((moveDirecoesPosicao [Sudoeste,Sudoeste] dd),10),
+                                ((moveDirecoesPosicao [Noroeste,Norte] dd),20),
+                                ((moveDirecoesPosicao [Nordeste,Norte] dd),20),
+                                ((moveDirecoesPosicao [Sudeste,Sul] dd),20),
+                                ((moveDirecoesPosicao [Sudoeste,Sul] dd),20),
+                                ((moveDirecoesPosicao [Noroeste,Oeste] dd),20),
+                                ((moveDirecoesPosicao [Nordeste,Este] dd),20),
+                                ((moveDirecoesPosicao [Sudeste,Este] dd),20),
+                                ((moveDirecoesPosicao [Sudoeste,Oeste] dd),20),
+                                ((moveDirecoesPosicao [Oeste,Oeste] dd),30),
+                                ((moveDirecoesPosicao [Norte,Norte] dd),30),
+                                ((moveDirecoesPosicao [Este,Este] dd),30),
+                                ((moveDirecoesPosicao [Sul,Sul] dd),30),
+                                ((movePosicao Noroeste dd),40),
+                                ((movePosicao Nordeste dd),40),
+                                ((movePosicao Sudeste dd),40),
+                                ((movePosicao Sudoeste dd),40),
+                                ((movePosicao Oeste dd),50),
+                                ((movePosicao Norte dd),50),
+                                ((movePosicao Este dd),50),
+                                ((movePosicao Sul dd),50),
+                                (dd,70)]
+ | otherwise = []
+    where dd = posicaoDisparo o
