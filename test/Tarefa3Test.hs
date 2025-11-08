@@ -20,14 +20,16 @@ main = runFeedback =<< dataTarefa3
 
 eTB = Estado
     { mapaEstado =
-        [[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        [[Terra,Terra,Terra,Terra,Terra,Terra,Terra]
+        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra]
+        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra]
+        ,[Terra,Terra,Terra,Ar,Terra,Terra,Terra]
+        ,[Terra,Terra,Terra,Ar,Terra,Terra,Terra]
+        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra]
+        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra]
         ]
     , objetosEstado =
-        [Barril {posicaoBarril = (0,0), explodeBarril = False}
+        [Barril {posicaoBarril = (3,3), explodeBarril = False}
         ]
     , minhocasEstado =
         []
