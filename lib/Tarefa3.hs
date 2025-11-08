@@ -42,26 +42,36 @@ avancaMinhoca e i m
 avancaObjeto :: Estado -> NumObjeto -> Objeto -> Either Objeto Danos
 avancaObjeto e i o
  | eBarril o = avancaBarril e i o
+ | td == Mina = avancaMina e i o
+    where td = tipoDisparo o
 
 avancaBarril :: Estado -> NumObjeto -> Objeto -> Either Objeto Danos
-avancaBarril e i o
- | eBarril o = if explodeBarril o then undefined else if ePosicaoEstadoLivre pa e && ePosicaoMatrizValida pa (mapaEstado e) then Left (o {explodeBarril = True}) else Left o
+avancaBarril e i o = if explodeBarril o then undefined else if ePosicaoEstadoLivre pa e && ePosicaoMatrizValida pa (mapaEstado e) then Left (o {explodeBarril = True}) else Left o
     where pa = posicaoAbaixo (posicaoBarril o)
+
+avancaMina :: Estado -> NumObjeto -> Objeto -> Either Objeto Danos
+avancaMina e i o
+ | td == 0 = Right (danosMina o (mapaEstado e)) 
+ | tempoDisparo o == Nothing = undefined
+ | otherwise = if ePosicaoEstadoLivre pa e && ePosicaoMatrizValida pa (mapaEstado e) then Left (o {posicaoDisparo = pa, direcaoDisparo = Norte, tempoDisparo = (Just (td -1))}) else Left o {direcaoDisparo = Norte, tempoDisparo = (Just (td -1))}
+    where pa = posicaoAbaixo (posicaoDisparo o)
+          Just td = tempoDisparo o
 
 -- | Para uma lista de posições afetadas por uma explosão, recebe um estado e calcula o novo estado em que esses danos são aplicados.
 aplicaDanos :: Danos -> Estado -> Estado
-aplicaDanos ds e = undefined
+aplicaDanos [] e = e
+aplicaDanos (d:ds) e = aplicaDanos ds eDestruido
+    where eDestruido = e {mapaEstado = (destroiPosicao (fst d) (mapaEstado e))}
 
-danosTodos :: Objeto -> Danos
-danosTodos o
- | eBarril o = undefined
- | ta == Mina = [((movePosicao Norte ta),10),
-                 ((movePosicao Este ta),10),
-                 ((movePosicao Sul ta),10),
-                 ((movePosicao Oeste ta),10),
-                 (ta,30)]
- | ta == Dinamite = undefined
- | ta == Bazuca = undefined
-    where ta = tipoDisparo o
-          pb = posicaoBarril o
-          pd = posicaoDisparo
+danosMina :: Objeto -> Mapa -> Danos
+danosMina o m 
+ | ePosicaoMatrizValida dm m = [((movePosicao Norte dm),10),
+                                ((movePosicao Este dm),10),
+                                ((movePosicao Sul dm),10),
+                                ((movePosicao Oeste dm),10),
+                                (dm,30)]
+ | otherwise = [((-1,-1),0)]
+    where dm = posicaoDisparo o
+
+{--danosBarrilBazuca :: Objeto ->  Mapa -> Danos
+danosBarrilBazuca--}
