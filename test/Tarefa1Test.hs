@@ -406,6 +406,67 @@ estado_completo_valido = Estado
                 , minaMinhoca = 0, dinamiteMinhoca = 0 } ]
   }
 
+-- ================================================================
+-- Estados adicionais para cobrir todos os ramos lógicos do código
+-- ================================================================
+
+
+-- | Bazuca dentro de terreno opaco (te e ta ambos opacos) -> deve devolver False
+estado_a2_bazucaDentroPedra :: Estado
+estado_a2_bazucaDentroPedra = Estado
+{ mapaEstado = [ [Pedra, Pedra]
+, [Pedra, Pedra] ]
+, objetosEstado = [ Disparo { posicaoDisparo = (0,0), direcaoDisparo = Sul
+, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0 } ]
+, minhocasEstado = []
+}
+
+
+-- | Bazuca na superfície (te opaco, ta não opaco) -> deve devolver True
+estado_a2_bazucaNaSuperficie :: Estado
+estado_a2_bazucaNaSuperficie = Estado
+{ mapaEstado = [ [Ar, Terra]
+, [Ar, Ar] ]
+, objetosEstado = [ Disparo { posicaoDisparo = (0,1), direcaoDisparo = Sul
+, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0 } ]
+, minhocasEstado = []
+}
+
+
+-- | Disparo não Mina/Dinamite (cobre último ramo do iib2)
+estado_iib2_bazucaOutro :: Estado
+estado_iib2_bazucaOutro = Estado
+{ mapaEstado = replicate 3 (replicate 3 Ar)
+, objetosEstado = [ Disparo { posicaoDisparo = (1,1), direcaoDisparo = Este
+, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0 } ]
+, minhocasEstado = []
+}
+
+
+-- | Dinamite sem tempo (tempoDisparo = Nothing) -> inválido segundo iic2
+estado_iic2_dinamiteSemTempo :: Estado
+estado_iic2_dinamiteSemTempo = Estado
+{ mapaEstado = replicate 3 (replicate 3 Ar)
+, objetosEstado = [ Disparo { posicaoDisparo = (0,0), direcaoDisparo = Norte
+, tipoDisparo = Dinamite, tempoDisparo = Nothing, donoDisparo = 0 } ]
+, minhocasEstado = []
+}
+
+
+-- | Dois disparos do mesmo tipo e mesmo dono (limite = 2) -> inválido
+estado_iiic2_doisDisparosMesmoTipo :: Estado
+estado_iiic2_doisDisparosMesmoTipo = Estado
+{ mapaEstado = replicate 4 (replicate 4 Ar)
+, objetosEstado = [ Disparo { posicaoDisparo = (0,0), direcaoDisparo = Norte
+, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0 }
+, Disparo { posicaoDisparo = (1,1), direcaoDisparo = Sul
+, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0 }
+, Disparo { posicaoDisparo = (2,2), direcaoDisparo = Este
+, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0 } ]
+, minhocasEstado = [ Minhoca { posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100
+, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1
+, minaMinhoca = 1, dinamiteMinhoca = 1 } ]
+}
 
 -- =====================================================================
 -- Lista de todos os estados (sem nomes)
@@ -445,5 +506,10 @@ todosEstados =
   , estado3e_municoesInvalidas
   , estado_misto_variasFalhas
   , estado_completo_valido
+  , estado_a2_bazucaDentroPedra
+  , estado_a2_bazucaNaSuperficie
+  , estado_iib2_bazucaOutro
+  , estado_iic2_dinamiteSemTempo
+  , estado_iiic2_doisDisparosMesmoTipo
   ]
 
