@@ -51,21 +51,54 @@ avancaBarril e i o = if explodeBarril o then Right (danosBarril o (mapaEstado e)
 
 avancaMina :: Estado -> NumObjeto -> Objeto -> Either Objeto Danos
 avancaMina e i o
+ | tempoDisparo o == Nothing = if ativaMina 0 o ds (minhocasEstado e) (mapaEstado e) then Left (o {tempoDisparo = Just 2}) else Left o
  | td == 0 = Right (danosMina o (mapaEstado e)) 
- | tempoDisparo o == Nothing = undefined
  | otherwise = if ePosicaoEstadoLivre pa e && ePosicaoMatrizValida pa (mapaEstado e) then Left (o {posicaoDisparo = pa, direcaoDisparo = Norte, tempoDisparo = (Just (td -1))}) else Left o {direcaoDisparo = Norte, tempoDisparo = (Just (td -1))}
     where pa = posicaoAbaixo (posicaoDisparo o)
           Just td = tempoDisparo o
+          ds = danosMina o (mapaEstado e)
 
 posicoesDanos :: Danos -> [Posicao]
 posicoesDanos [] = []
 posicoesDanos (d:ds) = (fst d) : posicoesDanos ds
 
-{-- ativaMina :: Objeto -> Danos -> [Minhoca] -> Mapa -> Bool
-ativaMina o ds (m:ms) ma = 
+ativaMina :: Int -> Objeto -> Danos -> [Minhoca] -> Mapa -> Bool
+ativaMina _ _ _ [] _ = False
+ativaMina i o ds (m:ms) ma = 
     let ad = posicoesDanos (danosMina o ma)
-        xs = zip [0..] (m:ms)
-    in if elem (posicaoMinhoca m) ad then undefined else undefined --}   
+        nm = [0..] !! i
+        Just pm = posicaoMinhoca m
+    in if elem pm ad then if nm == donoDisparo o then ativaMina (i+1) o ds ms ma else True else ativaMina (i+1) o ds ms ma   
+
+emina = Estado
+    { mapaEstado =
+        [[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra]
+        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra]
+        ]
+    , objetosEstado =
+        [Disparo {posicaoDisparo = (2,2), direcaoDisparo = Norte, tipoDisparo = Mina, tempoDisparo = Nothing, donoDisparo = 0}
+        ]
+    , minhocasEstado =
+        [Minhoca {posicaoMinhoca = Just (2,7), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 0, minaMinhoca = 1, dinamiteMinhoca = 9}
+        ,Minhoca {posicaoMinhoca = Just (2,1), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
+        ]
+    }
+
+explode = Disparo {posicaoDisparo = (2,2), direcaoDisparo = Norte, tipoDisparo = Mina, tempoDisparo = Nothing, donoDisparo = 0}
+mapaexplode =
+        [[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra]
+        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra]
+        ]
+
+minamis = [Minhoca {posicaoMinhoca = Just (2,7), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 0, minaMinhoca = 1, dinamiteMinhoca = 9}
+        ,Minhoca {posicaoMinhoca = Just (2,1), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
+        ]
 
 -- | Para uma lista de posições afetadas por uma explosão, recebe um estado e calcula o novo estado em que esses danos são aplicados.
 aplicaDanos :: Danos -> Estado -> Estado
@@ -152,31 +185,3 @@ danosDinamite o m
                                 (dd,70)]
  | otherwise = []
     where dd = posicaoDisparo o
-
-explode = Barril {posicaoBarril = (3,3), explodeBarril = False}
-mapaexplode =
-        [[Terra,Terra,Terra,Terra,Terra,Terra,Terra]
-        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra]
-        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra]
-        ,[Terra,Terra,Terra,Ar,Terra,Terra,Terra]
-        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra]
-        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra]
-        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra]
-        ]
-
-explodee = Estado
-    { mapaEstado =
-        [[Terra,Terra,Terra,Terra,Terra,Terra,Terra]
-        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra]
-        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra]
-        ,[Terra,Terra,Terra,Ar,Terra,Terra,Terra]
-        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra]
-        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra]
-        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra]
-        ]
-    , objetosEstado =
-        [Barril {posicaoBarril = (3,3), explodeBarril = False}
-        ]
-    , minhocasEstado =
-        []
-    }
