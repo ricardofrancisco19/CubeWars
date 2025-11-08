@@ -135,7 +135,7 @@ estado2c2_bazucaValida = Estado
   , objetosEstado =
       [ Disparo { posicaoDisparo = (1,0), direcaoDisparo = Este
                 , tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0 } ]
-  , minhocasEstado = [Minhoca { posicaoMinhoca = Just (2,2), vidaMinhoca = Viva 100
+  , minhocasEstado = [Minhoca { posicaoMinhoca = Just (0,0), vidaMinhoca = Viva 100
                               , jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1
                               , minaMinhoca = 1, dinamiteMinhoca = 1 }]
   }
