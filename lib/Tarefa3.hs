@@ -48,8 +48,9 @@ avancaObjeto e i o
     where td = tipoDisparo o
 
 avancaBarril :: Estado -> NumObjeto -> Objeto -> Either Objeto Danos
-avancaBarril e i o = if explodeBarril o then Right (danosBarril o (mapaEstado e)) else  Left (o {explodeBarril = True})
+avancaBarril e i o = if explodeBarril o then Right (danosBarril o (mapaEstado e)) else if condicao1 then Left o else Left (o {explodeBarril = True})
     where pa = posicaoAbaixo (posicaoBarril o)
+          condicao1 = ePosicaoEstadoLivre pa e == False && ePosicaoMatrizValida pa (mapaEstado e)
 
 avancaMina :: Estado -> NumObjeto -> Objeto -> Either Objeto Danos
 avancaMina e i o
@@ -137,7 +138,7 @@ aplicaDanos (d:ds) e = eSemMinhocas {minhocasEstado = danosNasMinhocas (minhocas
 danosNasMinhocas :: [Minhoca] -> Danos -> Mapa -> [Minhoca]
 danosNasMinhocas [] ds ma = []
 danosNasMinhocas (m:ms) ds ma
- | posicaoMinhoca m == Nothing = m : danosNasMinhocas ms ds ma
+ | posicaoMinhoca m == Nothing || vidaMinhoca m == Morta = m : danosNasMinhocas ms ds ma
  | (vm - d) < 0 = (m{vidaMinhoca = Morta}) : danosNasMinhocas ms ds ma
  | otherwise = (m{vidaMinhoca = Viva (vm-d)}) : danosNasMinhocas ms ds ma
     where Just pm = posicaoMinhoca m
@@ -147,7 +148,6 @@ danosNasMinhocas (m:ms) ds ma
 posicaoDano :: Posicao -> Danos -> Dano
 posicaoDano pi [] = 0
 posicaoDano pi ((p,d):ds) = if pi == p then d else posicaoDano pi ds  
-
 
 danosMina :: Objeto -> Mapa -> Danos
 danosMina o m 
