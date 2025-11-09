@@ -32,43 +32,6 @@ efetuaJogada n (Dispara ta d) e
           pd = movePosicao d p
           Just t = encontraPosicaoMatriz pd (mapaEstado e)
 
-e111 = Estado
-    { mapaEstado =
-        [[Ar,Ar,Ar,Ar,Ar]
-        ,[Ar,Ar,Ar,Ar,Ar]
-        ,[Ar,Ar,Ar,Ar,Ar]
-        ,[Terra,Ar,Ar,Ar,Pedra]
-        ,[Terra,Terra,Terra,Pedra,Pedra]
-        ]
-    , objetosEstado =
-        [
-        ]
-    , minhocasEstado =
-        [Minhoca {posicaoMinhoca = Just (3,3), vidaMinhoca = Viva 100, jetpackMinhoca = 60, escavadoraMinhoca = 2, bazucaMinhoca = 2, minaMinhoca = 1, dinamiteMinhoca = 1}
-        ]
-    }
-
-e0 = Estado
-    { mapaEstado =
-        [[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Terra,Terra,Terra,Terra,Terra,Ar,Ar,Ar,Ar,Ar]
-        ,[Terra,Terra,Terra,Terra,Terra,Pedra,Pedra,Agua,Agua,Agua]
-        ]
-    , objetosEstado =
-        []
-    , minhocasEstado =
-        [Minhoca {posicaoMinhoca = Just (0,5), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
-        ,Minhoca {posicaoMinhoca = Just (2,2), vidaMinhoca = Viva 0, jetpackMinhoca = 0, escavadoraMinhoca = 0, bazucaMinhoca = 0, minaMinhoca = 0, dinamiteMinhoca = 0}
-        ]
-    }
-
-m0 = [Minhoca {posicaoMinhoca = Just (0,5), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
-        ,Minhoca {posicaoMinhoca = Just (2,2), vidaMinhoca = Viva 0, jetpackMinhoca = 0, escavadoraMinhoca = 0, bazucaMinhoca = 0, minaMinhoca = 0, dinamiteMinhoca = 0}
-        ]
-
 usaJetEscav :: NumMinhoca -> [Minhoca] -> Estado -> Jogada -> [Minhoca]
 usaJetEscav 0 (m:ms) e (Dispara ta d)
  | ta == Jetpack = if ePosicaoEstadoLivre pd e then (m {posicaoMinhoca = Just (movePosicao d p) , jetpackMinhoca = (jetpackMinhoca m) - 1}) : ms else if ePosicaoMatrizValida pd (mapaEstado e) == False then (m {posicaoMinhoca = Nothing, vidaMinhoca = Morta, jetpackMinhoca = (jetpackMinhoca m) - 1}) : ms else (m {jetpackMinhoca = (jetpackMinhoca m) - 1}) : ms
@@ -99,7 +62,7 @@ reduzMunicao 0 (m:ms) (Dispara ta d)
  | ta == Mina = (m {minaMinhoca = (minaMinhoca m) - 1}) : ms 
  | ta == Dinamite = (m {dinamiteMinhoca = (dinamiteMinhoca m) - 1}) : ms
  | ta == Bazuca = (m {bazucaMinhoca = (bazucaMinhoca m) - 1}) : ms
-reduzMunicao n e (Dispara ta d) = reduzMunicao (n-1) e (Dispara ta d) 
+reduzMunicao n (m:ms) (Dispara ta d) = m : (reduzMunicao (n-1) ms (Dispara ta d)) 
 
 alteraPosicao :: NumMinhoca -> [Minhoca] -> Jogada -> [Minhoca]
 alteraPosicao 0 (m:ms) (Move d) = (m {posicaoMinhoca = Just (movePosicao d pm)}) : ms 
@@ -175,32 +138,3 @@ municaoSufic n (Dispara ta d) e
 
 jaTemDisparo :: NumMinhoca -> Jogada -> Estado -> Bool
 jaTemDisparo n (Dispara ta _) e = if numDisparos ta n (objetosEstado e) == 1 then False else True
-
-e43 = Estado
-    { mapaEstado =
-        [[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Agua,Agua,Agua,Pedra,Pedra,Pedra,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Terra,Terra]
-        ,[Agua,Agua,Agua,Terra,Terra,Terra,Pedra,Pedra,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Terra,Terra,Terra]
-        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra]
-        ]
-    , objetosEstado =
-        [Barril {posicaoBarril = (7,6), explodeBarril = False}
-        ,Barril {posicaoBarril = (8,11), explodeBarril = False}
-        ,Disparo {posicaoDisparo = (6,8), direcaoDisparo = Oeste, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
-        ,Disparo {posicaoDisparo = (6,3), direcaoDisparo = Norte, tipoDisparo = Mina, tempoDisparo = Nothing, donoDisparo = 0}
-        ,Disparo {posicaoDisparo = (4,11), direcaoDisparo = Norte, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 1}
-        ]
-    , minhocasEstado =
-        [Minhoca {posicaoMinhoca = Just (6,19), vidaMinhoca = Viva 100, jetpackMinhoca = 60, escavadoraMinhoca = 0, bazucaMinhoca = 0, minaMinhoca = 1, dinamiteMinhoca = 1}
-        ,Minhoca {posicaoMinhoca = Just (8,14), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
-        ,Minhoca {posicaoMinhoca = Nothing, vidaMinhoca = Morta, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
-        ]
-    }
-
-mil = Minhoca {posicaoMinhoca = Just (7,14), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
