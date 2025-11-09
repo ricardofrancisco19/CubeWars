@@ -17,16 +17,12 @@ dataTarefa1 = do
 main :: IO ()
 main = runFeedback =<< dataTarefa1
 
--- =====================================================================
--- 1. Mapa: várias condições
--- =====================================================================
-
--- 1.a Mapa não vazio e válido (válido)
+-- 1.a Mapa não vazio e válido
 estado1a_mapaValido :: Estado
 estado1a_mapaValido = Estado
-  { mapaEstado = [ [Ar, Ar, Ar, Ar]
-                 , [Terra, Terra, Pedra, Agua]
-                 , [Ar, Ar, Ar, Terra] ]
+  { mapaEstado = [[Ar, Ar, Ar, Ar]
+                 ,[Terra, Terra, Pedra, Agua]
+                 ,[Ar, Ar, Ar, Terra]]
   , objetosEstado = []
   , minhocasEstado = []
   }
