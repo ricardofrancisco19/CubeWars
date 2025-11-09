@@ -47,11 +47,13 @@ avancaObjeto e i o
  | td == Dinamite = avancaDinamite e i o
     where td = tipoDisparo o
 
+-- | Função que devolve o resultado da passagem de um tick num Barril
 avancaBarril :: Estado -> NumObjeto -> Objeto -> Either Objeto Danos
 avancaBarril e i o = if explodeBarril o then Right (danosBarril o (mapaEstado e)) else if condicao1 then Left o else Left (o {explodeBarril = True})
     where pa = posicaoAbaixo (posicaoBarril o)
           condicao1 = ePosicaoEstadoLivre pa e == False && ePosicaoMatrizValida pa (mapaEstado e)
 
+-- | Função que devolve o resultado da passagem de um tick numa Mina
 avancaMina :: Estado -> NumObjeto -> Objeto -> Either Objeto Danos
 avancaMina e i o
  | tempoDisparo o == Nothing = if ativaMina 0 o ds (minhocasEstado e) (mapaEstado e) then Left (o {direcaoDisparo = Norte,tempoDisparo = Just 2}) else if eLivreSemDisparo pa e == False && ePosicaoMatrizValida pa (mapaEstado e) then Left (o {direcaoDisparo = Norte}) else if ePosicaoMatrizValida pa (mapaEstado e) then Left (o {direcaoDisparo = Norte, posicaoDisparo = pa}) else Right []
@@ -61,10 +63,7 @@ avancaMina e i o
           Just td = tempoDisparo o
           ds = danosMina o (mapaEstado e)
 
-posicoesDanos :: Danos -> [Posicao]
-posicoesDanos [] = []
-posicoesDanos (d:ds) = (fst d) : posicoesDanos ds
-
+-- | Função que verifica se uma Mina é ativada (começa a contagem regressiva)
 ativaMina :: Int -> Objeto -> Danos -> [Minhoca] -> Mapa -> Bool
 ativaMina _ _ _ [] _ = False
 ativaMina i o ds (m:ms) ma = 
@@ -73,6 +72,12 @@ ativaMina i o ds (m:ms) ma =
         Just pm = posicaoMinhoca m
     in if elem pm ad then if nm == donoDisparo o then ativaMina (i+1) o ds ms ma else True else ativaMina (i+1) o ds ms ma   
 
+-- | Função auxiliar da função @ativaMina@ que devolve a área coberta por uma lista de danos
+posicoesDanos :: Danos -> [Posicao]
+posicoesDanos [] = []
+posicoesDanos (d:ds) = (fst d) : posicoesDanos ds
+
+-- | Função que devolve o resultado da passagem de um tick numa Bazuca
 avancaBazuca :: Estado -> NumObjeto -> Objeto -> Either Objeto Danos
 avancaBazuca e i o
  | eLivreSemDisparo pd e = if ePosicaoMatrizValida ps (mapaEstado e) then Left (o {posicaoDisparo = movePosicao (direcaoDisparo o) pd}) else Right []
@@ -80,16 +85,20 @@ avancaBazuca e i o
     where pd = posicaoDisparo o
           ps = movePosicao (direcaoDisparo o) pd
 
+-- | Função que averigua se uma posição está "livre" no estado
+--
+-- __OBS:__ Dizemos "livre" pois a função considera livre ter um disparo nessa posição 
 eLivreSemDisparo :: Posicao -> Estado -> Bool
 eLivreSemDisparo p e = if ePosicaoMapaLivre p (mapaEstado e) && elem p (posicoesBarris (objetosEstado e)) == False && elem p (posicoesMinhocas (minhocasEstado e)) == False then True else False 
 
+-- | Função que devolve o resultado da passagem de um tick numa Dinamite
 avancaDinamite :: Estado -> NumObjeto -> Objeto -> Either Objeto Danos 
 avancaDinamite e i o
  | td <= 4 && td > 0 = if mv == Right [] then Right [] else mv
  | td == 0 = Right (danosDinamite o (mapaEstado e))
     where Just td = tempoDisparo o
           mv = moveDinamite o e
-
+-- | Função auxiliar da funão @avançaDinamite@ que tem em conta todos os casos de movimentação de uma Dinamite
 moveDinamite :: Objeto -> Estado -> Either Objeto Danos
 moveDinamite o e
  | dd == Norte = if condicao2 then Left (o {tempoDisparo = (Just(td - 1))}) else if ePosicaoMatrizValida pa (mapaEstado e) then Left (o {posicaoDisparo = pa ,tempoDisparo = Just(td-1)}) else Right []
@@ -118,11 +127,12 @@ moveDinamite o e
           pa = posicaoAbaixo pd
           pds = movePosicao (nextdir dd) pd
           pes = movePosicao (lastdir dd) pd
-          condicao1 = eLivreSemDisparo ps e == False && ePosicaoMatrizValida ps (mapaEstado e)
-          condicao2 = eLivreSemDisparo pa e == False && ePosicaoMatrizValida pa (mapaEstado e)
-          condicao3 = eLivreSemDisparo pds e == False && ePosicaoMatrizValida pds (mapaEstado e)
-          condicao4 = eLivreSemDisparo pes e == False && ePosicaoMatrizValida pes (mapaEstado e)
+          condicao1 = eLivreSemDisparo ps e == False && ePosicaoMatrizValida ps (mapaEstado e) -- Condição para a posição seguinte, tendo em conta a direção que leva
+          condicao2 = eLivreSemDisparo pa e == False && ePosicaoMatrizValida pa (mapaEstado e) -- Condição para a posição inferior á que é tida em conta
+          condicao3 = eLivreSemDisparo pds e == False && ePosicaoMatrizValida pds (mapaEstado e) -- Condição para a posição seguinte, tendo em conta o movimento parabólico que toma á direita
+          condicao4 = eLivreSemDisparo pes e == False && ePosicaoMatrizValida pes (mapaEstado e) --  -- Condição para a posição seguinte, tendo em conta o movimento parabólico que toma á esquerda
 
+-- | Função auxiliar da função @moveDinamite@ que devolve a direção rodando 45º á esquerda
 lastdir :: Direcao -> Direcao
 lastdir Noroeste = Oeste
 lastdir Oeste = Sudoeste
@@ -135,20 +145,23 @@ aplicaDanos (d:ds) e = eSemMinhocas {minhocasEstado = danosNasMinhocas (minhocas
     where eDestruido = e {mapaEstado = (destroiPosicao (fst d) (mapaEstado e))}
           eSemMinhocas = aplicaDanos ds eDestruido
 
+-- | Função auxiliar da função @aplicaDanos@ que devolve o efeito de uma explosão na vida de uma lista de minhocas
 danosNasMinhocas :: [Minhoca] -> Danos -> Mapa -> [Minhoca]
 danosNasMinhocas [] ds ma = []
 danosNasMinhocas (m:ms) ds ma
- | posicaoMinhoca m == Nothing || vidaMinhoca m == Morta = m : danosNasMinhocas ms ds ma
- | (vm - d) < 0 = (m{vidaMinhoca = Morta}) : danosNasMinhocas ms ds ma
- | otherwise = (m{vidaMinhoca = Viva (vm-d)}) : danosNasMinhocas ms ds ma
+ | posicaoMinhoca m == Nothing || vidaMinhoca m == Morta = m : danosNasMinhocas ms ds ma -- Minhoca sem posição ou morta não sofre dano
+ | (vm - d) < 0 = (m{vidaMinhoca = Morta}) : danosNasMinhocas ms ds ma -- O dano que recebe é maior que a sua vida, portanto morre
+ | otherwise = (m{vidaMinhoca = Viva (vm-d)}) : danosNasMinhocas ms ds ma -- Retira o dano sofrido á sua vida
     where Just pm = posicaoMinhoca m
           d = posicaoDano pm ds
           Viva vm = vidaMinhoca m
 
+-- | Função auxiliar da função @danosNasMinhocas@ que dada uma posição e uma explosão devolve o dano que uma minhoca nessa posição irá sofrer
 posicaoDano :: Posicao -> Danos -> Dano
 posicaoDano pi [] = 0
 posicaoDano pi ((p,d):ds) = if pi == p then d else posicaoDano pi ds  
 
+-- | Danos causados pela explosão de uma Mina
 danosMina :: Objeto -> Mapa -> Danos
 danosMina o m 
  | ePosicaoMatrizValida dm m = [((movePosicao Norte dm),10),
@@ -159,6 +172,7 @@ danosMina o m
  | otherwise = []
     where dm = posicaoDisparo o
 
+-- | Danos causados pela explosão de um Barril
 danosBarril :: Objeto ->  Mapa -> Danos
 danosBarril o m 
  | ePosicaoMatrizValida dbr m = [((moveDirecoesPosicao [Oeste,Oeste] dbr),10),
@@ -177,6 +191,7 @@ danosBarril o m
  | otherwise = []
     where dbr = posicaoBarril o
 
+-- | Danos causados pela explosão de uma Bazuca
 danosBazuca :: Objeto ->  Mapa -> Danos
 danosBazuca o m 
  | ePosicaoMatrizValida dbz m = [((moveDirecoesPosicao [Oeste,Oeste] dbz),10),
@@ -195,6 +210,7 @@ danosBazuca o m
  | otherwise = []
     where dbz = posicaoDisparo o
 
+-- | Danos causados pela explosão de uma Dinamite
 danosDinamite :: Objeto -> Mapa -> Danos
 danosDinamite o m 
  | ePosicaoMatrizValida dd m = [((moveDirecoesPosicao [Oeste,Oeste,Oeste] dd),10),
