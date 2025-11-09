@@ -31,8 +31,8 @@ avancaEstado e@(Estado mapa objetos minhocas) = foldr aplicaDanos e' danoss
 -- | Para um dado estado, dado o índice de uma minhoca na lista de minhocas e o estado dessa minhoca, retorna o novo estado da minhoca no próximo tick.
 avancaMinhoca :: Estado -> NumMinhoca -> Minhoca -> Minhoca
 avancaMinhoca e i m 
- | ePosicaoEstadoLivre pa e = if encontraPosicaoMatriz pa (mapaEstado e) == Nothing then mi {posicaoMinhoca = Nothing, vidaMinhoca = Morta} else if t == Agua then mi {posicaoMinhoca = Just pa, vidaMinhoca = Morta} else mi {posicaoMinhoca = Just pa}
- | otherwise = mi
+ | eLivreSemDisparo pa e = if t == Agua then mi {posicaoMinhoca = Just pa, vidaMinhoca = Morta} else mi {posicaoMinhoca = Just pa}
+ | otherwise = if ePosicaoMatrizValida pa (mapaEstado e) then mi else mi {posicaoMinhoca = Nothing, vidaMinhoca = Morta}
     where Just mi = nMinhoca i (minhocasEstado e)
           Just pm = posicaoMinhoca mi
           pa = posicaoAbaixo pm 
@@ -43,17 +43,19 @@ avancaObjeto :: Estado -> NumObjeto -> Objeto -> Either Objeto Danos
 avancaObjeto e i o
  | eBarril o = avancaBarril e i o
  | td == Mina = avancaMina e i o
+ | td == Bazuca = avancaBazuca e i o
+ | td == Dinamite = avancaDinamite e i o
     where td = tipoDisparo o
 
 avancaBarril :: Estado -> NumObjeto -> Objeto -> Either Objeto Danos
-avancaBarril e i o = if explodeBarril o then Right (danosBarril o (mapaEstado e)) else if ePosicaoEstadoLivre pa e && ePosicaoMatrizValida pa (mapaEstado e) then Left (o {explodeBarril = True}) else Left o
+avancaBarril e i o = if explodeBarril o then Right (danosBarril o (mapaEstado e)) else  Left (o {explodeBarril = True})
     where pa = posicaoAbaixo (posicaoBarril o)
 
 avancaMina :: Estado -> NumObjeto -> Objeto -> Either Objeto Danos
 avancaMina e i o
- | tempoDisparo o == Nothing = if ativaMina 0 o ds (minhocasEstado e) (mapaEstado e) then Left (o {tempoDisparo = Just 2}) else Left o
- | td == 0 = Right (danosMina o (mapaEstado e)) 
- | otherwise = if ePosicaoEstadoLivre pa e && ePosicaoMatrizValida pa (mapaEstado e) then Left (o {posicaoDisparo = pa, direcaoDisparo = Norte, tempoDisparo = (Just (td -1))}) else Left o {direcaoDisparo = Norte, tempoDisparo = (Just (td -1))}
+ | tempoDisparo o == Nothing = if ativaMina 0 o ds (minhocasEstado e) (mapaEstado e) then Left (o {direcaoDisparo = Norte,tempoDisparo = Just 2}) else if eLivreSemDisparo pa e == False && ePosicaoMatrizValida pa (mapaEstado e) then Left (o {direcaoDisparo = Norte}) else if ePosicaoMatrizValida pa (mapaEstado e) then Left (o {direcaoDisparo = Norte, posicaoDisparo = pa}) else Right []
+ | td == 0 = if ePosicaoMatrizValida pa (mapaEstado e) then Right ds else Right []
+ | otherwise = if eLivreSemDisparo pa e == False && ePosicaoMatrizValida pa (mapaEstado e) then Left (o {direcaoDisparo = Norte, tempoDisparo = (Just (td -1))}) else if ePosicaoMatrizValida pa (mapaEstado e) then Left (o {direcaoDisparo = Norte, posicaoDisparo = pa,tempoDisparo = (Just (td -1))}) else Right []
     where pa = posicaoAbaixo (posicaoDisparo o)
           Just td = tempoDisparo o
           ds = danosMina o (mapaEstado e)
@@ -70,41 +72,82 @@ ativaMina i o ds (m:ms) ma =
         Just pm = posicaoMinhoca m
     in if elem pm ad then if nm == donoDisparo o then ativaMina (i+1) o ds ms ma else True else ativaMina (i+1) o ds ms ma   
 
-emina = Estado
-    { mapaEstado =
-        [[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra]
-        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra]
-        ]
-    , objetosEstado =
-        [Disparo {posicaoDisparo = (2,2), direcaoDisparo = Norte, tipoDisparo = Mina, tempoDisparo = Nothing, donoDisparo = 0}
-        ]
-    , minhocasEstado =
-        [Minhoca {posicaoMinhoca = Just (2,7), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 0, minaMinhoca = 1, dinamiteMinhoca = 9}
-        ,Minhoca {posicaoMinhoca = Just (2,1), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
-        ]
-    }
+avancaBazuca :: Estado -> NumObjeto -> Objeto -> Either Objeto Danos
+avancaBazuca e i o
+ | eLivreSemDisparo pd e = if ePosicaoMatrizValida ps (mapaEstado e) then Left (o {posicaoDisparo = movePosicao (direcaoDisparo o) pd}) else Right []
+ | otherwise = Right (danosBazuca o (mapaEstado e))
+    where pd = posicaoDisparo o
+          ps = movePosicao (direcaoDisparo o) pd
 
-explode = Disparo {posicaoDisparo = (2,2), direcaoDisparo = Norte, tipoDisparo = Mina, tempoDisparo = Nothing, donoDisparo = 0}
-mapaexplode =
-        [[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra]
-        ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra]
-        ]
+eLivreSemDisparo :: Posicao -> Estado -> Bool
+eLivreSemDisparo p e = if ePosicaoMapaLivre p (mapaEstado e) && elem p (posicoesBarris (objetosEstado e)) == False && elem p (posicoesMinhocas (minhocasEstado e)) == False then True else False 
 
-minamis = [Minhoca {posicaoMinhoca = Just (2,7), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 0, minaMinhoca = 1, dinamiteMinhoca = 9}
-        ,Minhoca {posicaoMinhoca = Just (2,1), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
-        ]
+avancaDinamite :: Estado -> NumObjeto -> Objeto -> Either Objeto Danos 
+avancaDinamite e i o
+ | td <= 4 && td > 0 = if mv == Right [] then Right [] else mv
+ | td == 0 = Right (danosDinamite o (mapaEstado e))
+    where Just td = tempoDisparo o
+          mv = moveDinamite o e
+
+moveDinamite :: Objeto -> Estado -> Either Objeto Danos
+moveDinamite o e
+ | dd == Norte = if condicao2 then Left (o {tempoDisparo = (Just(td - 1))}) else if ePosicaoMatrizValida pa (mapaEstado e) then Left (o {posicaoDisparo = pa ,tempoDisparo = Just(td-1)}) else Right []
+ | dd == Sul = if condicao2 then Left (o {direcaoDisparo = Norte, tempoDisparo = (Just(td - 1))}) else if ePosicaoMatrizValida pa (mapaEstado e) then Left (o {direcaoDisparo = Norte, posicaoDisparo = pa ,tempoDisparo = Just(td-1)}) else Right []
+ | dd == Oeste = if condicao4 then
+                    if condicao2 then
+                        Left (o {tempoDisparo = (Just(td - 1)),direcaoDisparo = Norte}) else if ePosicaoMatrizValida pa (mapaEstado e) then Left (o {posicaoDisparo = pa,direcaoDisparo = Norte,tempoDisparo = (Just(td - 1))}) else Right []
+                else if ePosicaoMatrizValida pes (mapaEstado e) then Left (o {posicaoDisparo = pes,direcaoDisparo = lastdir dd,tempoDisparo = (Just(td - 1))}) else Right []
+ | dd == Este = if condicao3 then
+                    if condicao2 then
+                        Left (o {tempoDisparo = (Just(td - 1)),direcaoDisparo = Norte}) else if ePosicaoMatrizValida pa (mapaEstado e) then Left (o {posicaoDisparo = pa,direcaoDisparo = Norte,tempoDisparo = (Just(td - 1))}) else Right []
+                else if ePosicaoMatrizValida pds (mapaEstado e) then Left (o {posicaoDisparo = pds,direcaoDisparo = nextdir dd,tempoDisparo = (Just(td - 1))}) else Right []
+ | dd == Nordeste ||
+   dd == Sudeste = if condicao1 then 
+                      if condicao2 then
+                         Left (o {tempoDisparo = (Just(td - 1)),direcaoDisparo = Norte}) else if ePosicaoMatrizValida pa (mapaEstado e) then Left (o {posicaoDisparo = pa,direcaoDisparo = Norte,tempoDisparo = (Just(td - 1))}) else Right []
+                  else if ePosicaoMatrizValida ps (mapaEstado e) then Left (o {posicaoDisparo = ps,direcaoDisparo = nextdir dd,tempoDisparo = (Just(td - 1))}) else Right []
+ | otherwise = if condicao1 then 
+                      if condicao2 then
+                         Left (o {tempoDisparo = (Just(td - 1)),direcaoDisparo = Norte}) else if ePosicaoMatrizValida pa (mapaEstado e) then Left (o {posicaoDisparo = pa,direcaoDisparo = Norte,tempoDisparo = (Just(td - 1))}) else Right []
+                  else if ePosicaoMatrizValida ps (mapaEstado e) then Left (o {posicaoDisparo = ps,direcaoDisparo = lastdir dd,tempoDisparo = (Just(td - 1))}) else Right []
+    where dd = direcaoDisparo o
+          pd = posicaoDisparo o
+          Just td = tempoDisparo o
+          ps = movePosicao dd pd
+          pa = posicaoAbaixo pd
+          pds = movePosicao (nextdir dd) pd
+          pes = movePosicao (lastdir dd) pd
+          condicao1 = eLivreSemDisparo ps e == False && ePosicaoMatrizValida ps (mapaEstado e)
+          condicao2 = eLivreSemDisparo pa e == False && ePosicaoMatrizValida pa (mapaEstado e)
+          condicao3 = eLivreSemDisparo pds e == False && ePosicaoMatrizValida pds (mapaEstado e)
+          condicao4 = eLivreSemDisparo pes e == False && ePosicaoMatrizValida pes (mapaEstado e)
+
+lastdir :: Direcao -> Direcao
+lastdir Noroeste = Oeste
+lastdir Oeste = Sudoeste
+lastdir Sudoeste = Sul
 
 -- | Para uma lista de posições afetadas por uma explosão, recebe um estado e calcula o novo estado em que esses danos são aplicados.
 aplicaDanos :: Danos -> Estado -> Estado
 aplicaDanos [] e = e
-aplicaDanos (d:ds) e = aplicaDanos ds eDestruido
+aplicaDanos (d:ds) e = eSemMinhocas {minhocasEstado = danosNasMinhocas (minhocasEstado e) (d:ds) (mapaEstado e)}
     where eDestruido = e {mapaEstado = (destroiPosicao (fst d) (mapaEstado e))}
+          eSemMinhocas = aplicaDanos ds eDestruido
+
+danosNasMinhocas :: [Minhoca] -> Danos -> Mapa -> [Minhoca]
+danosNasMinhocas [] ds ma = []
+danosNasMinhocas (m:ms) ds ma
+ | posicaoMinhoca m == Nothing = m : danosNasMinhocas ms ds ma
+ | (vm - d) < 0 = (m{vidaMinhoca = Morta}) : danosNasMinhocas ms ds ma
+ | otherwise = (m{vidaMinhoca = Viva (vm-d)}) : danosNasMinhocas ms ds ma
+    where Just pm = posicaoMinhoca m
+          d = posicaoDano pm ds
+          Viva vm = vidaMinhoca m
+
+posicaoDano :: Posicao -> Danos -> Dano
+posicaoDano pi [] = 0
+posicaoDano pi ((p,d):ds) = if pi == p then d else posicaoDano pi ds  
+
 
 danosMina :: Objeto -> Mapa -> Danos
 danosMina o m 
