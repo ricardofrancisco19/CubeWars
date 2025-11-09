@@ -9,8 +9,6 @@ module Tarefa1 where
 import Labs2025
 import Tarefa0_2025
 
-import Tarefa0_2025
-
 -- | Função principal da Tarefa 1. Recebe um estado e retorna se este é válido ou não.
 validaEstado :: Estado -> Bool
 validaEstado e = mapaValido m && objetosValido o mi m && minhocaValida o mi m
@@ -18,13 +16,25 @@ validaEstado e = mapaValido m && objetosValido o mi m && minhocaValida o mi m
               o = objetosEstado e
               mi = minhocasEstado e
 
+-- | Função que verifica se o mapa é valido 
+--
+-- Regras:
+-- O mapa não pode ser vazio;
+-- Todas as linhas têm de ter omesmo número de colunas
 mapaValido :: Mapa -> Bool
 mapaValido [] = False
 mapaValido (x:xs) = if x == [] then False else eMatrizValida (x:xs)
 
+-- | Função que verifica se cada objeto é valido
 objetosValido :: [Objeto] -> [Minhoca] -> Mapa -> Bool
 objetosValido obs mis m = a2 obs m && b2 obs mis && c2 obs mis
 
+-- | Função auxiliar que verifica se cada objeto tem uma posição válida e livre 
+--
+-- Regras:
+-- Os barris têm que ter uma posição válida e livre
+-- Os Disparos (exceto a Bazuca) têm de ter uma posição válida e livre 
+-- A Bazuca pode perfurar um terreno opaco na superfície, apenas se a posição anterior dada a direção do projétil não for também um terreno opaco
 a2 :: [Objeto] -> Mapa -> Bool
 a2 [] _ = True
 a2 (o:os) m
@@ -36,6 +46,7 @@ a2 (o:os) m
               pa = posicaoAnterior (posicaoDisparo o) (direcaoDisparo o)
               Just ta = encontraPosicaoMatriz pa m
 
+-- | Função auxiliar da função a2 que devolve a posição anterior dada uma posição e uma direção
 posicaoAnterior :: Posicao -> Direcao -> Posicao
 posicaoAnterior (x,y) d 
  | d == Norte = (x+1,y)
@@ -47,12 +58,15 @@ posicaoAnterior (x,y) d
  | d == Oeste = (x,y+1)
  | d == Noroeste = (x+1,y+1)
 
+-- | Função auxiliar que verifica se a posição de um certo objeto é valida 
 b2 :: [Objeto] -> [Minhoca] -> Bool
 b2 obs mis = ib2 obs mis && iib2 obs obs 
 
+-- | Função auxiliar da função b2 que verifica se a posição de um barril não contém outro barril nem uma minhoca 
 ib2 :: [Objeto] -> [Minhoca] -> Bool
 ib2 obs mis = barrisSozinhos obs && barrilSemMinhoca obs mis
 
+-- | Função auxiliar da função b2 que averigua se a posição de uma mina ou de uma dinamite não se encontra ocupada por um barril 
 iib2 :: [Objeto] -> [Objeto] -> Bool
 iib2 [] _ = True
 iib2 (o1:os1) obs2 
@@ -60,31 +74,42 @@ iib2 (o1:os1) obs2
  | tipoDisparo o1 == Mina || tipoDisparo o1 == Dinamite = if elem (posicaoDisparo o1) (posicoesBarris obs2) then False else iib2 os1 obs2
  | tipoDisparo o1 /= Mina && tipoDisparo o1 /= Dinamite = iib2 os1 obs2
 
+-- | Função auxiliar da função iib2 que extrai todos os barris numa lista de objetos
 posicoesBarris :: [Objeto] -> [Posicao]
 posicoesBarris [] = []
 posicoesBarris (o:os) = if eBarril o then posicaoBarril o : posicoesBarris os else posicoesBarris os
 
+-- | Função auxiliar da função ib2 que averigua se não existem dois barris na mesma posição
 barrisSozinhos :: [Objeto] -> Bool
 barrisSozinhos [] = True
 barrisSozinhos (o:os) 
  | eBarril o = if elem (posicaoBarril o) (posicoesBarris os) then False else barrisSozinhos os 
  | otherwise = barrisSozinhos os
 
+-- | Função auxiliar da função ib2 que averigua se um barril não está na mesma posição que uma minhoca
 barrilSemMinhoca :: [Objeto] -> [Minhoca] -> Bool
 barrilSemMinhoca [] _ = True
 barrilSemMinhoca (o:os) mis
  | eBarril o = if elem (posicaoBarril o) (posicoesMinhocas mis) then False else barrilSemMinhoca os mis
  | otherwise = barrilSemMinhoca os mis
 
+-- | Função auxiliar que verifica se um certo disparo é valido ou não
 c2 :: [Objeto] -> [Minhoca] -> Bool
 c2 obs mis = ic2 obs && iic2 obs && iiic2 obs mis
 
+-- | Função auxiliar da função c2 que verifica que armas que têm efeito instantâneo (Jetpack e Escavadora) não podem ser disparos
 ic2 :: [Objeto] -> Bool
 ic2 [] = True
 ic2 (o:os) 
  | eBarril o == True = ic2 os
  | otherwise = if tipoDisparo o == Jetpack || tipoDisparo o == Escavadora then False else ic2 os
 
+-- | Função auxiliar da função c2 que averigua o tempo do disparo de acordo com o tipo de arma
+--
+-- Regras:
+-- A Bazuca não pode ter tempo
+-- A Mina não pode ter tempo, ou se tiver, tem que ser entre um inteiro entre 0 e 2
+-- A Dinamite pode ter um tempo que tem de ser um inteiro entre 0 e 4
 iic2 :: [Objeto] -> Bool
 iic2 [] = True
 iic2 (o:os) 
@@ -94,6 +119,7 @@ iic2 (o:os)
  | tipoDisparo o == Dinamite = if tempoDisparo o == Nothing then False else if tp  >= 0 && tp <= 4 then iic2 os else False
         where Just tp = tempoDisparo o
 
+-- | Função auxiliar da função c2 que verifica que o dono do disparo é um índice válido e que o mesmo dono não pode ter mais do que um disparo de cada tipo ao mesmo tempo
 iiic2 :: [Objeto] -> [Minhoca] -> Bool
 iiic2 [] _ = True
 iiic2 (o:os) mis
@@ -102,9 +128,11 @@ iiic2 (o:os) mis
         where tp = tipoDisparo o
               dp = donoDisparo o
 
+-- | Função auxiliar da função iiic2 que retorna o último índice numa lista de minhocas
 minhocaMax :: [Minhoca] -> Int
 minhocaMax mis = (length mis) - 1 
 
+-- | Função auxiliar da função iiic2 que retorna o número de disparos de um determinado tipo de um determinado dono
 numDisparos :: TipoArma -> NumMinhoca -> [Objeto] -> Int
 numDisparos _ _ [] = 0
 numDisparos ta i (o:os)
@@ -113,14 +141,15 @@ numDisparos ta i (o:os)
         where tp = tipoDisparo o
               dp = donoDisparo o
 
-
+-- | Função que verifica se cada minhoca é válida
 minhocaValida :: [Objeto] -> [Minhoca] -> Mapa -> Bool
 minhocaValida o m mapa = a3 m mapa &&  
                          b3 m o &&
                          c3 m mapa &&
                          d3 m &&
                          e3 m 
-                         
+
+-- | Função auxiliar que verifica que cada minhoca tem uma posição válida e livre ou nenhuma posição                       
 a3 :: [Minhoca] -> Mapa -> Bool
 a3 [] _ = True
 a3 (m:ms) mapa 
@@ -128,6 +157,7 @@ a3 (m:ms) mapa
  | otherwise = if (ePosicaoMapaLivre p mapa && ePosicaoMatrizValida p mapa) then a3 ms mapa else False
         where Just p = posicaoMinhoca m
 
+-- | Função auxiliar da função b3 que averigua que não existem duas minhocas na mesma posição
 minhocasSozinhas :: [Minhoca] -> Bool
 minhocasSozinhas [] = True
 minhocasSozinhas (m:ms) 
@@ -136,9 +166,11 @@ minhocasSozinhas (m:ms)
         where Just pm1 = posicaoMinhoca m
               pmT = posicoesMinhocas (ms)
 
+-- | Função auxiliar que averigua que se a posição de uma certa minhoca existir, então também é livre no estado (tem que ser livre no mapa e não se encontra na mesma posição que um barril ou outra minhoca)
 b3 :: [Minhoca] -> [Objeto] -> Bool
 b3 m o = minhocasSozinhas m && barrilSemMinhoca o m
 
+-- | Função auxiliar que verifica que uma minhoca está morta quando não tem posição ou quando se encontra na água
 c3 :: [Minhoca] -> Mapa -> Bool
 c3 [] _ = True
 c3 (m:ms) mapa 
@@ -147,6 +179,7 @@ c3 (m:ms) mapa
           where Just p = posicaoMinhoca m  
                 Just t = encontraPosicaoMatriz p mapa                                                
 
+-- | Função auxiliar que averigua que a vida de uma minhoca é um inteiro entre 0 e 100
 d3 :: [Minhoca] -> Bool
 d3 [] = True
 d3 (m:ms) = if vidaMinhoca m == Morta 
@@ -154,7 +187,7 @@ d3 (m:ms) = if vidaMinhoca m == Morta
        else let (Viva n) = vidaMinhoca m 
             in n >= 0 && n <= 100 && d3 ms 
                
-
+-- | Função auxiliar que verifica que a quantidade de munições das armas é um número inteiro maior ou igual a 0
 e3 :: [Minhoca] -> Bool
 e3 [] = True
 e3 (m:ms) = if jetpackMinhoca m >= 0 &&
