@@ -100,11 +100,11 @@ alteraMorre n (m:ms) (Move d) = m : alteraMorre (n-1) ms (Move d)
 -- | Função que verifica se um movimento é válido
 --
 -- __Regras:__
--- O índice da minhoca é válido
--- A minhoca está viva
--- A posição de destino está livre
--- Se o movimento da minhoca for um salto (norte, nordeste ou noroeste), a minhoca tem de estar no chão
--- A minhoca não se pode mover se estiver no ar
+-- O índice da minhoca é válido ;
+-- A minhoca está viva ;
+-- A posição de destino está livre ;
+-- Se o movimento da minhoca for um salto (norte, nordeste ou noroeste), a minhoca tem de estar no chão; 
+-- A minhoca não se pode mover se estiver no ar.
 movValido :: NumMinhoca -> Jogada -> Estado -> Bool
 movValido n (Move d) e = let Just m = nMinhoca n (minhocasEstado e)
                          in indiceValido n (minhocasEstado e) && 
@@ -113,11 +113,11 @@ movValido n (Move d) e = let Just m = nMinhoca n (minhocasEstado e)
                             minhocaSalta n (Move d) e &&
                             noAr n (Move d) e
 
--- | Função auxiliar da função @movValido@ que verifica se o índice de uma certa minhoca é válido na lista de minhocas
+-- | Função auxiliar da função 'movValido' que verifica se o índice de uma certa minhoca é válido na lista de minhocas
 indiceValido :: NumMinhoca -> [Minhoca] -> Bool
 indiceValido n mis = if n <= minhocaMax mis && n>=0 then True else False
 
--- | Função auxiliar da função @movValido@ que calcula se a posição de destino está livre
+-- | Função auxiliar da função 'movValido' que calcula se a posição de destino está livre
 posicaoMovLivre :: NumMinhoca -> Jogada -> Estado -> Bool
 posicaoMovLivre n (Move d) e = if np == movePosicaoJanela (x,y) d mi then ePosicaoEstadoLivre np e else True 
     where Just m = nMinhoca n (minhocasEstado e)
@@ -131,16 +131,16 @@ nMinhoca :: NumMinhoca -> [Minhoca] -> Maybe Minhoca
 nMinhoca 0 (m:ms) = Just m
 nMinhoca n (m:ms) = if n > length (m:ms) - 1 then Nothing else nMinhoca (n-1) ms 
 
--- | Função auxiliar da função @movValido@ que averigua se uma certa minhoca está viva
+-- | Função auxiliar da função 'movValido' que averigua se uma certa minhoca está viva
 minhocaViva :: NumMinhoca -> Estado -> Bool
 minhocaViva n e = if (vidaMinhoca m) == Morta then False else True
     where Just m = nMinhoca n (minhocasEstado e)
 
--- | Função auxiliar das funções @minhocaSalta@ e @noAr@ que devolve a posição imediatamente abaixo de uma dada posição
+-- | Função auxiliar das funções 'minhocaSalta' e 'noAr' que devolve a posição imediatamente abaixo de uma dada posição
 posicaoAbaixo :: Posicao -> Posicao
 posicaoAbaixo (x,y) = (x+1,y)
 
--- | Função auxiliar da função @movValido@ que verifica se uma certa minhoca cumpre a condição de salto
+-- | Função auxiliar da função 'movValido' que verifica se uma certa minhoca cumpre a condição de salto
 --
 -- __Regras:__
 -- A minhoca salta se a direção for Norte/Nordeste/Noroeste e se estiver no chão 
@@ -150,7 +150,7 @@ minhocaSalta n (Move d) e = if d == Norte || d == Nordeste || d == Noroeste then
           Just pm = posicaoMinhoca m
           Just pa = encontraPosicaoMatriz (posicaoAbaixo pm) (mapaEstado e)
 
--- | Função auxiliar da função @movValido@ que verifica se uma certa minhoca se encontra no ar
+-- | Função auxiliar da função 'movValido' que verifica se uma certa minhoca se encontra no ar
 noAr :: NumMinhoca -> Jogada -> Estado -> Bool
 noAr n (Move _ ) e = let Just m = nMinhoca n (minhocasEstado e)
                          Just pm = posicaoMinhoca m
@@ -160,10 +160,10 @@ noAr n (Move _ ) e = let Just m = nMinhoca n (minhocasEstado e)
 -- | Função que testa se um disparo efetuado é válido
 --
 -- __Regras:__
--- O dono do disparo é um indice de minhoca válido
--- A minhoca que efetua o disparo está viva
--- A minhoca não tem mais do que um disparo do mesmo tipo no estado
--- A minhoca tem munição do tipo de arma que usa para efetuar o disparo
+-- O dono do disparo é um indice de minhoca válido ;
+-- A minhoca que efetua o disparo está viva ; 
+-- A minhoca não tem mais do que um disparo do mesmo tipo no estado ; 
+-- A minhoca tem munição do tipo de arma que usa para efetuar o disparo.
 dispValido :: NumMinhoca -> Jogada -> Estado -> Bool
 dispValido n (Dispara ta d) e = let Just m = nMinhoca n (minhocasEstado e)
                                 in indiceValido n (minhocasEstado e) && 
@@ -171,7 +171,7 @@ dispValido n (Dispara ta d) e = let Just m = nMinhoca n (minhocasEstado e)
                                 jaTemDisparo n (Dispara ta d) e &&
                                 municaoSufic n (Dispara ta d) e
 
--- | Função auxiliar da função @dispValido@ que verifica se uma minhoca tem munição suficiente para efetuar um disparo __(>0)__
+-- | Função auxiliar da função 'dispValido' que verifica se uma minhoca tem munição suficiente para efetuar um disparo __(>0)__
 municaoSufic :: NumMinhoca -> Jogada -> Estado -> Bool
 municaoSufic n (Dispara ta d) e
  | ta == Jetpack = jetpackMinhoca m > 0
@@ -181,7 +181,7 @@ municaoSufic n (Dispara ta d) e
  | ta == Escavadora = escavadoraMinhoca m > 0
     where Just m = nMinhoca n (minhocasEstado e)
 
--- | Função auxiliar da função @dispValido@ que testa se uma minhoca já tem um disparo do tipo que tenta efetuar no estado
+-- | Função auxiliar da função 'dispValido' que testa se uma minhoca já tem um disparo do tipo que tenta efetuar no estado
 --
 -- __OBS:__ A funão devolve /True/ se a minhoca poder efetuar o disparo, ou seja se __não existe__ já um disparo do mesmo tipo no estado  
 jaTemDisparo :: NumMinhoca -> Jogada -> Estado -> Bool

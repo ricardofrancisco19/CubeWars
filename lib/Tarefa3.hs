@@ -72,7 +72,7 @@ ativaMina i o ds (m:ms) ma =
         Just pm = posicaoMinhoca m
     in if elem pm ad then if nm == donoDisparo o then ativaMina (i+1) o ds ms ma else True else ativaMina (i+1) o ds ms ma   
 
--- | Função auxiliar da função @ativaMina@ que devolve a área coberta por uma lista de danos
+-- | Função auxiliar da função 'ativaMina' que devolve a área coberta por uma lista de danos
 posicoesDanos :: Danos -> [Posicao]
 posicoesDanos [] = []
 posicoesDanos (d:ds) = (fst d) : posicoesDanos ds
@@ -98,7 +98,8 @@ avancaDinamite e i o
  | td == 0 = Right (danosDinamite o (mapaEstado e))
     where Just td = tempoDisparo o
           mv = moveDinamite o e
--- | Função auxiliar da funão @avançaDinamite@ que tem em conta todos os casos de movimentação de uma Dinamite
+
+-- | Função auxiliar da funão 'avançaDinamite' que tem em conta todos os casos de movimentação de uma Dinamite
 moveDinamite :: Objeto -> Estado -> Either Objeto Danos
 moveDinamite o e
  | dd == Norte = if condicao2 then Left (o {tempoDisparo = (Just(td - 1))}) else if ePosicaoMatrizValida pa (mapaEstado e) then Left (o {posicaoDisparo = pa ,tempoDisparo = Just(td-1)}) else Right []
@@ -132,7 +133,7 @@ moveDinamite o e
           condicao3 = eLivreSemDisparo pds e == False && ePosicaoMatrizValida pds (mapaEstado e) -- Condição para a posição seguinte, tendo em conta o movimento parabólico que toma á direita
           condicao4 = eLivreSemDisparo pes e == False && ePosicaoMatrizValida pes (mapaEstado e) --  -- Condição para a posição seguinte, tendo em conta o movimento parabólico que toma á esquerda
 
--- | Função auxiliar da função @moveDinamite@ que devolve a direção rodando 45º á esquerda
+-- | Função auxiliar da função 'moveDinamite' que devolve a direção rodando 45º á esquerda
 lastdir :: Direcao -> Direcao
 lastdir Noroeste = Oeste
 lastdir Oeste = Sudoeste
@@ -145,7 +146,7 @@ aplicaDanos (d:ds) e = eSemMinhocas {minhocasEstado = danosNasMinhocas (minhocas
     where eDestruido = e {mapaEstado = (destroiPosicao (fst d) (mapaEstado e))}
           eSemMinhocas = aplicaDanos ds eDestruido
 
--- | Função auxiliar da função @aplicaDanos@ que devolve o efeito de uma explosão na vida de uma lista de minhocas
+-- | Função auxiliar da função 'aplicaDanos' que devolve o efeito de uma explosão na vida de uma lista de minhocas
 danosNasMinhocas :: [Minhoca] -> Danos -> Mapa -> [Minhoca]
 danosNasMinhocas [] ds ma = []
 danosNasMinhocas (m:ms) ds ma
@@ -156,7 +157,7 @@ danosNasMinhocas (m:ms) ds ma
           d = posicaoDano pm ds
           Viva vm = vidaMinhoca m
 
--- | Função auxiliar da função @danosNasMinhocas@ que dada uma posição e uma explosão devolve o dano que uma minhoca nessa posição irá sofrer
+-- | Função auxiliar da função 'danosNasMinhocas' que dada uma posição e uma explosão devolve o dano que uma minhoca nessa posição irá sofrer
 posicaoDano :: Posicao -> Danos -> Dano
 posicaoDano pi [] = 0
 posicaoDano pi ((p,d):ds) = if pi == p then d else posicaoDano pi ds  
