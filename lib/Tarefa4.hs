@@ -44,4 +44,12 @@ avancaObjetoJogada e objetos (i,objeto') = if elem objeto' objetos
 
 -- | Para um número de ticks desde o início da tática, dado um estado, determina a próxima jogada.
 jogadaTatica :: Ticks -> Estado -> (NumMinhoca,Jogada)
-jogadaTatica t e = undefined
+jogadaTatica t e = if mun > 0 then (head n,(Dispara Bazuca Sudoeste)) else (head n,(Move Nordeste))
+    where (m:ms) = minhocasEstado e
+          mun = bazucaMinhoca m
+          n = numsMinhoca (m:ms)
+
+numsMinhoca :: [Minhoca] -> [NumMinhoca]
+numsMinhoca [] = []
+numsMinhoca (n:ns) = fst l : numsMinhoca ns
+    where (l:ls) = zip [0..] (n:ns)

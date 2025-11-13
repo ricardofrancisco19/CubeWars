@@ -30,7 +30,8 @@ avancaEstado e@(Estado mapa objetos minhocas) = foldr aplicaDanos e' danoss
 
 -- | Para um dado estado, dado o índice de uma minhoca na lista de minhocas e o estado dessa minhoca, retorna o novo estado da minhoca no próximo tick.
 avancaMinhoca :: Estado -> NumMinhoca -> Minhoca -> Minhoca
-avancaMinhoca e i m 
+avancaMinhoca e i m
+ | posicaoMinhoca mi == Nothing = mi {posicaoMinhoca = Nothing, vidaMinhoca = Morta}
  | eLivreSemDisparo pa e = if t == Agua then mi {posicaoMinhoca = Just pa, vidaMinhoca = Morta} else mi {posicaoMinhoca = Just pa}
  | otherwise = if ePosicaoMatrizValida pa (mapaEstado e) then mi else mi {posicaoMinhoca = Nothing, vidaMinhoca = Morta}
     where Just mi = nMinhoca i (minhocasEstado e)
