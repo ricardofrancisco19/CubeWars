@@ -44,12 +44,30 @@ avancaObjetoJogada e objetos (i,objeto') = if elem objeto' objetos
 
 -- | Para um número de ticks desde o início da tática, dado um estado, determina a próxima jogada.
 jogadaTatica :: Ticks -> Estado -> (NumMinhoca,Jogada)
-jogadaTatica t e = if mun > 0 then (head n,(Dispara Bazuca Sudoeste)) else (head n,(Move Nordeste))
+jogadaTatica t e = if mun > 0 then (0,(Dispara Bazuca Sudoeste)) else (0,(Move Nordeste))
     where (m:ms) = minhocasEstado e
           mun = bazucaMinhoca m
-          n = numsMinhoca (m:ms)
 
-numsMinhoca :: [Minhoca] -> [NumMinhoca]
-numsMinhoca [] = []
-numsMinhoca (n:ns) = fst l : numsMinhoca ns
-    where (l:ls) = zip [0..] (n:ns)
+estadoFinal :: (Estado,[(NumMinhoca, Jogada)]) -> Ticks -> Estado
+estadoFinal (e,js) tick = let (ef,l) = avancaTatica (e,js) tick
+                          in ef 
+
+pontuacao :: Estado -> Estado -> Int
+pontuacao e1 e2 = if e1 == e2 then 0 else (pontMap (mapaEstado e1) (mapaEstado e2)) + (pontMinhoca (minhocasEstado e1) (minhocasEstado e2)) 
+
+pontMap :: Mapa -> Mapa -> Int
+pontMap [] [] = 0
+pontMap (h:t) (l:ls) = foiDestruido h l + pontMap t ls
+
+foiDestruido :: [Terreno] -> [Terreno] -> Int
+foiDestruido [] [] = 0
+foiDestruido (h:t) (l:ls) = if h==l then foiDestruido t ls else 10 + foiDestruido t ls
+
+pontMinhoca :: [Minhoca] -> [Minhoca] -> Int
+pontMinhoca [] [] = 0
+pontMinhoca (h:t) (l:ls)
+ | vidaMinhoca h == Morta = pontMinhoca t ls
+ | vidaMinhoca h /= Morta && vidaMinhoca l == Morta = vh + pontMinhoca t ls
+ | otherwise = (vh - vl) + pontMinhoca t ls
+    where Viva vh = vidaMinhoca h
+          Viva vl = vidaMinhoca l
