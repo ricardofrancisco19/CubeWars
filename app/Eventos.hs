@@ -1,6 +1,6 @@
 module Eventos where
 
-import Graphics.Gloss.Interface.Pure.Game
+import Graphics.Gloss.Relative
 
 import Worms
 

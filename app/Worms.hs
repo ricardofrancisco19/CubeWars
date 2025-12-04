@@ -1,4 +1,11 @@
 module Worms where
 
+import Labs2025
+
+import Graphics.Gloss.Relative
+
 -- | Estado do jogo no Gloss.
-data Worms = Worms {}
+data Worms = Worms {estado :: Estado , texturas :: Texturas}
+
+type Texturas = [(Terreno,Frame)]
+

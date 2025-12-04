@@ -107,7 +107,7 @@ executable worms-game
     main-is:          Main.hs
 
     build-depends:
-        base, gloss, worms
+        base, gloss, worms, gloss-relative >= 0.1.1.0
 
     hs-source-dirs:   app
 

@@ -419,4 +419,3 @@ todosEstados =
   ,estado_iic2_dinamiteSemTempo
   ,estado_iiic2_tresDisparosMesmoTipo
   ]
-
