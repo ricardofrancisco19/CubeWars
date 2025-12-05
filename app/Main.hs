@@ -26,13 +26,10 @@ main = do
   pedra <- loadBMP "pedra.bmp"
   ar <- loadBMP "ceu.bmp"
 
-  let larguraCelula = fromIntegral (div 1920 10)
-      alturaCelula = fromIntegral (div 1080 5)
-      
-      fAgua = fit (Just (larguraCelula, alturaCelula)) alignCenter agua
-      fTerra = fit (Just (larguraCelula, alturaCelula)) alignCenter terra
-      fPedra = fit (Just (larguraCelula, alturaCelula)) alignCenter pedra
-      fAr = fit (Just (larguraCelula, alturaCelula)) alignCenter ar
+  let fAgua = Stretch Nothing agua
+      fTerra = Stretch Nothing terra
+      fPedra = Stretch Nothing pedra
+      fAr = Stretch Nothing ar
       it = Worms {estado = estadoInicial , texturas = [(Terra,fTerra),
                                                       (Agua,fAgua),
                                                       (Pedra,fPedra),

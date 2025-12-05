@@ -10,20 +10,20 @@ import Tarefa0_geral (encontraPosicaoMatriz)
 
 -- | Função que desenha o estado do jogo no Gloss.
 desenha :: Worms -> Frame
-desenha w = draw (texturas w) (estado w) 
+desenha w = desenhaEstado (texturas w) (estado w) 
 
-draw :: Texturas -> Estado -> Frame
-draw text e = slots
-    where
-    (m:ms) = mapaEstado e
-    colunas = length m
-    linhas = length (m:ms)
-    slots = grid colunas linhas (drawSlot e text)
+desenhaEstado :: Texturas -> Estado -> Frame
+desenhaEstado text e = slots
+            where
+            (m:ms) = mapaEstado e
+            colunas = length m
+            linhas = length (m:ms)
+            slots = grid colunas linhas (desenhaTerreno e text)
 
-drawSlot :: Estado -> Texturas -> Int -> Int -> Frame
-drawSlot e text i j = if encontraPosicaoMatriz (i,j) (mapaEstado e) == Nothing then solid blue else t' 
-       where Just t = encontraPosicaoMatriz (i,j) (mapaEstado e)
-             Just t' = lookup t text 
+desenhaTerreno :: Estado -> Texturas -> Int -> Int -> Frame
+desenhaTerreno e text i j = t' 
+            where Just t = encontraPosicaoMatriz (i,j) (mapaEstado e)
+                  Just t' = lookup t text
 
 estadoInicial = Estado
     { mapaEstado =
