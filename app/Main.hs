@@ -25,14 +25,18 @@ main = do
   agua <- loadBMP "Agua.bmp"
   pedra <- loadBMP "pedra.bmp"
   ar <- loadBMP "ceu.bmp"
+  minhoca <- loadBMP "SteveMine.bmp"
 
   let fAgua = Stretch Nothing agua
       fTerra = Stretch Nothing terra
       fPedra = Stretch Nothing pedra
       fAr = Stretch Nothing ar
-      it = Worms {estado = estadoInicial , texturas = [(Terra,fTerra),
-                                                      (Agua,fAgua),
-                                                      (Pedra,fPedra),
-                                                      (Ar,fAr)]}
+      fMinhoca = Stretch Nothing minhoca
+      it = Worms { estado = estadoInicial 
+                 , texturas = [(Terra,fTerra),
+                               (Agua,fAgua),
+                               (Pedra,fPedra),
+                               (Ar,fAr)]
+                 , textMinhoca = fMinhoca}
   
   playRelative janela fundo fr it desenha reageEventos reageTempo
