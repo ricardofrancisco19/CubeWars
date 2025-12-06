@@ -5,9 +5,10 @@ import Labs2025
 import Graphics.Gloss.Relative
 
 -- | Estado do jogo no Gloss.
-data Worms = Worms {estado :: Estado , texturas :: Texturas, textMinhoca :: Frame}
+data Worms = Worms {estado :: Estado , terrenos :: TexturasT, personagens :: TexturasP}
 
-type Texturas = [(Terreno,Frame)]
+type TexturasT = [(Terreno,Frame)]
 
+type TexturasP = [(String,Frame)]
 
 

@@ -31,12 +31,12 @@ main = do
       fTerra = Stretch Nothing terra
       fPedra = Stretch Nothing pedra
       fAr = Stretch Nothing ar
-      fMinhoca = Stretch Nothing minhoca
+      fMinhoca = fit Nothing alignBottom minhoca
       it = Worms { estado = estadoInicial 
-                 , texturas = [(Terra,fTerra),
+                 , terrenos = [(Terra,fTerra),
                                (Agua,fAgua),
                                (Pedra,fPedra),
                                (Ar,fAr)]
-                 , textMinhoca = fMinhoca}
+                 , personagens = [("Minhoca",fMinhoca)]}
   
   playRelative janela fundo fr it desenha reageEventos reageTempo

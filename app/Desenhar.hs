@@ -10,28 +10,30 @@ import Tarefa0_geral (encontraPosicaoMatriz)
 
 import Tarefa0_2025 (posicoesMinhocas)
 
+import Tarefa1 (validaEstado)
+
 -- | Função que desenha o estado do jogo no Gloss.
 desenha :: Worms -> Frame
-desenha w = desenhaEstado (texturas w) (estado w) 
+desenha w = if validaEstado (estado w) then desenhaEstado (terrenos w) (personagens w) (estado w) else (absolute blank)
 
-desenhaEstado :: Texturas -> Estado -> Frame
-desenhaEstado text e = slots && Frames 
+desenhaEstado :: TexturasT -> TexturasP -> Estado -> Frame
+desenhaEstado textT textP e = Frames [terrenos,personagens]
             where
             (m:ms) = mapaEstado e
             colunas = length m
             linhas = length (m:ms)
-            slots = grid colunas linhas (desenhaTerreno e text)
+            terrenos = grid colunas linhas (desenhaMapa e textT)
+            personagens = grid colunas linhas (desenhaMinhoca e textP)
         
-
-
-desenhaTerreno :: Estado -> Texturas -> Int -> Int -> Frame
-desenhaTerreno e text i j = t' 
+desenhaMapa :: Estado -> TexturasT -> Int -> Int -> Frame
+desenhaMapa e textT i j = t' 
             where Just t = encontraPosicaoMatriz (i,j) (mapaEstado e)
-                  Just t' = lookup t text
+                  Just t' = lookup t textT
 
-desenhaMinhoca :: Estado -> Frame -> Frame 
-desenhaMinhoca e textM = m'
-            where m = posicoesMinhocas (minhocasEstado e) 
+desenhaMinhoca :: Estado -> TexturasP -> Int -> Int -> Frame 
+desenhaMinhoca e textP i j = if elem (i,j) m' then im else (absolute blank) 
+            where m' = posicoesMinhocas (minhocasEstado e)
+                  Just im = lookup "Minhoca" textP
                 
                 
 estadoInicial = Estado
@@ -45,5 +47,6 @@ estadoInicial = Estado
     , objetosEstado =
         []
     , minhocasEstado =
-        []
+        [Minhoca {posicaoMinhoca = Just (2,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
+        ,Minhoca {posicaoMinhoca = Just (1,2), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}]
     }
