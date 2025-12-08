@@ -29,10 +29,10 @@ main = do
   Just minhoca <- loadJuicy "SteveMine.png"
   jetpack <- loadBMP "Jetpack.bmp"
   Just escavadora <- loadJuicy "Escavadora.png"
-  bazuca <- loadBMP "Bazuca.bmp"
+  Just bazuca <- loadJuicy "Bazuca.png"
   Just mina <- loadJuicy "Mina.png"
   Just dinamite <- loadJuicy "Dinamite.png"
-  barril <- loadBMP "Barril.bmp"
+  Just barril <- loadJuicy "Barril.png"
 
   let fAgua = Stretch Nothing agua
       fTerra = Stretch Nothing terra

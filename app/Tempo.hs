@@ -7,4 +7,4 @@ type Segundos = Float
 
 -- | Função que avança o tempo no estado do jogo no Gloss.
 reageTempo :: Segundos -> Worms -> Worms
-reageTempo _ it = it
+reageTempo t w = w

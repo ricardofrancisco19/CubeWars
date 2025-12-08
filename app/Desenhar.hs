@@ -51,11 +51,12 @@ posicaoObjeto :: Objeto -> Posicao
 posicaoObjeto o = if eBarril o then posicaoBarril o else posicaoDisparo o
 
 nomeDoObjeto :: Objeto -> String
-nomeDoObjeto o = if eBarril o then "Barril" else 
-               if tipoDisparo o == Jetpack then "Jetpack" else 
-               if tipoDisparo o == Escavadora then "Escavadora" else 
-               if tipoDisparo o == Bazuca then "Bazuca" else 
-               if tipoDisparo o == Mina then "Mina" else "Dinamite"
+nomeDoObjeto o = if eBarril o then "Barril" else case tipoDisparo o of 
+                                                      Jetpack -> "Jetpack"
+                                                      Escavadora -> "Escavadora"
+                                                      Bazuca -> "Bazuca" 
+                                                      Mina -> "Mina" 
+                                                      Dinamite -> "Dinamite"
        
 estadoInicial = Estado
     { mapaEstado =
@@ -66,12 +67,12 @@ estadoInicial = Estado
         ,[Agua,Agua,Agua,Pedra,Pedra,Pedra,Terra,Terra,Terra,Terra]
         ]
     , objetosEstado =
-        [Barril {posicaoBarril = (3,4), explodeBarril = False}
-        ,Disparo {posicaoDisparo = (2,5), direcaoDisparo = Oeste, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
-        ,Disparo {posicaoDisparo = (2,1), direcaoDisparo = Norte, tipoDisparo = Mina, tempoDisparo = Nothing, donoDisparo = 0}
-        ,Disparo {posicaoDisparo = (2,3), direcaoDisparo = Norte, tipoDisparo = Dinamite, tempoDisparo = Nothing, donoDisparo = 0}
+        [Barril {posicaoBarril = (0,6), explodeBarril = False}
+        ,Disparo {posicaoDisparo = (2,2), direcaoDisparo = Oeste, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
+        ,Disparo {posicaoDisparo = (2,4), direcaoDisparo = Norte, tipoDisparo = Dinamite, tempoDisparo = Just 0, donoDisparo = 1}
         ]
     , minhocasEstado =
         [Minhoca {posicaoMinhoca = Just (2,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
-        ,Minhoca {posicaoMinhoca = Just (1,2), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}]
+        ,Minhoca {posicaoMinhoca = Just (1,2), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
+        ]
     }
