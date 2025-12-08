@@ -66,10 +66,8 @@ estadoInicial = Estado
         ,[Agua,Agua,Agua,Pedra,Pedra,Pedra,Terra,Terra,Terra,Terra]
         ]
     , objetosEstado =
-        [Barril {posicaoBarril = (3,4), explodeBarril = False}
-        ,Disparo {posicaoDisparo = (2,5), direcaoDisparo = Oeste, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
-        ,Disparo {posicaoDisparo = (2,1), direcaoDisparo = Norte, tipoDisparo = Mina, tempoDisparo = Nothing, donoDisparo = 0}
-        ,Disparo {posicaoDisparo = (2,3), direcaoDisparo = Norte, tipoDisparo = Dinamite, tempoDisparo = Nothing, donoDisparo = 0}
+        [Disparo {posicaoDisparo = (2,0), direcaoDisparo = Oeste, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
+        ,Disparo {posicaoDisparo = (2,1), direcaoDisparo = Norte, tipoDisparo = Mina, tempoDisparo = Nothing, donoDisparo = 1}
         ]
     , minhocasEstado =
         [Minhoca {posicaoMinhoca = Just (2,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}

@@ -27,8 +27,6 @@ main = do
   pedra <- loadBMP "pedra.bmp"
   ar <- loadBMP "ceu.bmp"
   Just minhoca <- loadJuicy "SteveMine.png"
-  jetpack <- loadBMP "Jetpack.bmp"
-  Just escavadora <- loadJuicy "Escavadora.png"
   bazuca <- loadBMP "Bazuca.bmp"
   Just mina <- loadJuicy "Mina.png"
   Just dinamite <- loadJuicy "Dinamite.png"
@@ -39,8 +37,6 @@ main = do
       fPedra = Stretch Nothing pedra
       fAr = Stretch Nothing ar
       fMinhoca = fit Nothing alignBottom minhoca
-      fJetpack = fit Nothing alignRight jetpack
-      fEscavadora = fit Nothing alignCenter escavadora
       fBazuca = fit Nothing alignCenter bazuca 
       fMina = fit Nothing alignBottomLeft mina
       fDinamite = fit Nothing alignBottomLeft dinamite
@@ -51,9 +47,7 @@ main = do
                                (Pedra,fPedra),
                                (Ar,fAr)]
                  , personagens = [("Minhoca",fMinhoca)]
-                 , objetos = [("Jetpack",fJetpack),
-                              ("Escavadora",fEscavadora),
-                              ("Bazuca",fBazuca),
+                 , objetos = [("Bazuca",fBazuca),
                               ("Mina",fMina),
                               ("Dinamite",fDinamite),
                               ("Barril",fBarril)]}
