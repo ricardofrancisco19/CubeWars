@@ -32,6 +32,25 @@ efetuaJogada n (Dispara ta d) e
           pd = movePosicao d p
           Just t = encontraPosicaoMatriz pd (mapaEstado e)
 
+appa = Estado
+    { mapaEstado =
+        [[Pedra,Pedra,Pedra,Ar,Ar,Ar,Ar,Terra,Terra,Terra]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Terra,Terra,Terra]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Terra,Terra,Terra]
+        ,[Agua,Agua,Agua,Pedra,Terra,Terra,Terra,Terra,Terra,Terra]
+        ,[Agua,Agua,Agua,Pedra,Pedra,Pedra,Terra,Terra,Terra,Terra]
+        ]
+    , objetosEstado =
+        [Barril {posicaoBarril = (0,6), explodeBarril = False}
+        ,Disparo {posicaoDisparo = (2,2), direcaoDisparo = Oeste, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
+        ,Disparo {posicaoDisparo = (2,4), direcaoDisparo = Norte, tipoDisparo = Dinamite, tempoDisparo = Just 0, donoDisparo = 1}
+        ]
+    , minhocasEstado =
+        [Minhoca {posicaoMinhoca = Just (2,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
+        ,Minhoca {posicaoMinhoca = Just (1,2), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
+        ]
+    }
+
 -- | Função que aplica o efeito do Jetpack ou da Escavadora para uma certa minhoca
 --
 -- __Regras Jetpack:__
@@ -119,12 +138,16 @@ indiceValido n mis = if n <= minhocaMax mis && n>=0 then True else False
 
 -- | Função auxiliar da função 'movValido' que calcula se a posição de destino está livre
 posicaoMovLivre :: NumMinhoca -> Jogada -> Estado -> Bool
-posicaoMovLivre n (Move d) e = if np == movePosicaoJanela (x,y) d mi then ePosicaoEstadoLivre np e else True 
+posicaoMovLivre n (Move d) e = if np == movePosicaoJanela (x,y) d mi then minhocaPodeIr np e else True 
     where Just m = nMinhoca n (minhocasEstado e)
           Just mi = posicaoMinhoca m
           np = movePosicao d mi
           x = length (mapaEstado e) 
           y = length (head (mapaEstado e))
+
+minhocaPodeIr :: Posicao -> Estado -> Bool
+minhocaPodeIr p e = ePosicaoMapaLivre p (mapaEstado e) && not (elem p pb)
+    where pb = posicoesBarris (objetosEstado e)
 
 -- | Função auxiliar de várias funções que devolve uma certa minhoca, se exisitr 
 nMinhoca :: NumMinhoca -> [Minhoca] -> Maybe Minhoca
@@ -145,7 +168,7 @@ posicaoAbaixo (x,y) = (x+1,y)
 -- __Regras:__
 -- A minhoca salta se a direção for Norte/Nordeste/Noroeste e se estiver no chão 
 minhocaSalta :: NumMinhoca -> Jogada -> Estado -> Bool
-minhocaSalta n (Move d) e = if d == Norte || d == Nordeste || d == Noroeste then eTerrenoOpaco pa else True
+minhocaSalta n (Move d) e = if vidaMinhoca m == Morta then False else if d == Norte || d == Nordeste || d == Noroeste then eTerrenoOpaco pa else True
     where Just m = nMinhoca n (minhocasEstado e)
           Just pm = posicaoMinhoca m
           Just pa = encontraPosicaoMatriz (posicaoAbaixo pm) (mapaEstado e)
