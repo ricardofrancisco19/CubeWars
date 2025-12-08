@@ -17,7 +17,7 @@ fundo :: Color
 fundo = white
 
 fr :: Int
-fr = 60
+fr = 1
 
 -- | Função principal que invoca o Gloss para correr o jogo.
 main :: IO ()
@@ -27,10 +27,12 @@ main = do
   pedra <- loadBMP "pedra.bmp"
   ar <- loadBMP "ceu.bmp"
   Just minhoca <- loadJuicy "SteveMine.png"
-  bazuca <- loadBMP "Bazuca.bmp"
+  jetpack <- loadBMP "Jetpack.bmp"
+  Just escavadora <- loadJuicy "Escavadora.png"
+  Just bazuca <- loadJuicy "Bazuca.png"
   Just mina <- loadJuicy "Mina.png"
   Just dinamite <- loadJuicy "Dinamite.png"
-  barril <- loadBMP "Barril.bmp"
+  Just barril <- loadJuicy "Barril.png"
 
   let fAgua = Stretch Nothing agua
       fTerra = Stretch Nothing terra
