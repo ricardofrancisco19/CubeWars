@@ -69,7 +69,7 @@ estadoInicial = Estado
     , objetosEstado =
         [Barril {posicaoBarril = (0,6), explodeBarril = False}
         ,Disparo {posicaoDisparo = (2,2), direcaoDisparo = Oeste, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
-        ,Disparo {posicaoDisparo = (2,4), direcaoDisparo = Norte, tipoDisparo = Dinamite, tempoDisparo = Just 0, donoDisparo = 1}
+        ,Disparo {posicaoDisparo = (2,4), direcaoDisparo = Norte, tipoDisparo = Mina, tempoDisparo = Just 0, donoDisparo = 1}
         ]
     , minhocasEstado =
         [Minhoca {posicaoMinhoca = Just (2,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}

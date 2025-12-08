@@ -17,7 +17,7 @@ fundo :: Color
 fundo = white
 
 fr :: Int
-fr = 60
+fr = 1
 
 -- | Função principal que invoca o Gloss para correr o jogo.
 main :: IO ()
