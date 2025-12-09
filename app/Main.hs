@@ -17,7 +17,7 @@ fundo :: Color
 fundo = white
 
 fr :: Int
-fr = 1
+fr = 2
 
 -- | Função principal que invoca o Gloss para correr o jogo.
 main :: IO ()
@@ -52,6 +52,8 @@ main = do
                  , objetos = [("Bazuca",fBazuca),
                               ("Mina",fMina),
                               ("Dinamite",fDinamite),
-                              ("Barril",fBarril)]}
+                              ("Barril",fBarril)]
+                 , minSelect = Just 0
+                 , teclas = []}
   
   playRelative janela fundo fr it desenha reageEventos reageTempo
