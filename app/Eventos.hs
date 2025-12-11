@@ -15,3 +15,11 @@ reageEventos (EventKey (SpecialKey KeyDown)  Down _ _) w = w {estado = efetuaJog
 reageEventos (EventKey (SpecialKey KeyLeft)  Down _ _) w = w {estado = efetuaJogada 0 (Move Oeste) (estado w)}
 reageEventos (EventKey (SpecialKey KeyRight) Down _ _) w = w {estado = efetuaJogada 0 (Move Este) (estado w)}
 reageEventos _ w = w
+
+tecla :: Event -> [Key]
+tecla Nothing = []
+tecla (Just ((EventKey a Down _ _))) = [a]
+
+
+
+
