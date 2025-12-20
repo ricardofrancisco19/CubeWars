@@ -32,21 +32,23 @@ efetuaJogada n (Dispara ta d) e
           pd = movePosicao d p
           Just t = encontraPosicaoMatriz pd (mapaEstado e)
 
-appa = Estado
+mapa = Estado
     { mapaEstado =
         [[Pedra,Pedra,Pedra,Ar,Ar,Ar,Ar,Terra,Terra,Terra]
         ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Terra,Terra,Terra]
         ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Terra,Terra,Terra]
-        ,[Agua,Agua,Agua,Pedra,Terra,Terra,Terra,Terra,Terra,Terra]
-        ,[Agua,Agua,Agua,Pedra,Pedra,Pedra,Terra,Terra,Terra,Terra]
+        ,[Agua,Agua,Pedra,Pedra,Terra,Terra,Terra,Terra,Terra,Terra]
+        ,[Agua,Agua,Pedra,Pedra,Pedra,Pedra,Terra,Terra,Terra,Terra]
         ]
     , objetosEstado =
         [Barril {posicaoBarril = (0,6), explodeBarril = False}
+        ,Barril {posicaoBarril = (2,2), explodeBarril = False}
         ,Disparo {posicaoDisparo = (2,2), direcaoDisparo = Oeste, tipoDisparo = Bazuca, tempoDisparo = Nothing, donoDisparo = 0}
         ,Disparo {posicaoDisparo = (2,4), direcaoDisparo = Norte, tipoDisparo = Dinamite, tempoDisparo = Just 0, donoDisparo = 1}
         ]
     , minhocasEstado =
         [Minhoca {posicaoMinhoca = Just (2,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
+        ,Minhoca {posicaoMinhoca = Just (1,3), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ,Minhoca {posicaoMinhoca = Just (1,2), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]
     }
@@ -178,7 +180,13 @@ noAr :: NumMinhoca -> Jogada -> Estado -> Bool
 noAr n (Move _ ) e = let Just m = nMinhoca n (minhocasEstado e)
                          Just pm = posicaoMinhoca m
                          Just pa = encontraPosicaoMatriz (posicaoAbaixo pm) (mapaEstado e)
-                     in pa /= Ar && pa /= Agua
+                     in (pa /= Ar && pa /= Agua) || minhocaAbaixo pm e || barrilAbaixo pm e 
+
+minhocaAbaixo :: Posicao -> Estado -> Bool
+minhocaAbaixo p e = elem (posicaoAbaixo p) (posicoesMinhocas (minhocasEstado e))
+
+barrilAbaixo :: Posicao -> Estado -> Bool
+barrilAbaixo p e = elem (posicaoAbaixo p) (posicoesBarris (objetosEstado e))
 
 -- | Função que testa se um disparo efetuado é válido
 --
@@ -206,6 +214,6 @@ municaoSufic n (Dispara ta d) e
 
 -- | Função auxiliar da função 'dispValido' que testa se uma minhoca já tem um disparo do tipo que tenta efetuar no estado
 --
--- __OBS:__ A funão devolve /True/ se a minhoca poder efetuar o disparo, ou seja se __não existe__ já um disparo do mesmo tipo no estado  
+-- __OBS:__ A função devolve /True/ se a minhoca poder efetuar o disparo, ou seja se __não existe__ já um disparo do mesmo tipo no estado  
 jaTemDisparo :: NumMinhoca -> Jogada -> Estado -> Bool
 jaTemDisparo n (Dispara ta _) e = if numDisparos ta n (objetosEstado e) == 1 then False else True
