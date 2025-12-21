@@ -27,8 +27,6 @@ main = do
   pedra <- loadBMP "pedra.bmp"
   ar <- loadBMP "ceu.bmp"
   Just minhoca <- loadJuicy "SteveMine.png"
-  jetpack <- loadBMP "Jetpack.bmp"
-  Just escavadora <- loadJuicy "Escavadora.png"
   Just bazuca <- loadJuicy "Bazuca.png"
   Just mina <- loadJuicy "Mina.png"
   Just dinamite <- loadJuicy "Dinamite.png"

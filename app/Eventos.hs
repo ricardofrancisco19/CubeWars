@@ -27,3 +27,4 @@ selecionaMinhoca :: Estado -> NumMinhoca -> NumMinhoca
 selecionaMinhoca e n = if iNovo > iMax then 0 else iNovo 
     where iMax = minhocaMax (minhocasEstado e)
           iNovo = n + 1 
+

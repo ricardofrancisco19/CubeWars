@@ -97,6 +97,22 @@ alteraMorre 0 (m:ms) (Move d) = (m {vidaMinhoca = Morta, posicaoMinhoca = Just (
     where Just pm = posicaoMinhoca m 
 alteraMorre n (m:ms) (Move d) = m : alteraMorre (n-1) ms (Move d)
 
+eteste = Estado
+    { mapaEstado =
+        [[Pedra,Pedra,Pedra,Ar,Ar,Ar,Ar,Terra,Terra,Terra]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Terra,Terra,Terra]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Terra,Terra,Terra]
+        ,[Agua,Agua,Agua,Pedra,Ar,Terra,Terra,Terra,Terra,Terra]
+        ,[Agua,Agua,Agua,Pedra,Pedra,Pedra,Terra,Terra,Terra,Terra]
+        ]
+    , objetosEstado =
+        []
+    , minhocasEstado =
+        [Minhoca {posicaoMinhoca = Just (2,4), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
+        ,Minhoca {posicaoMinhoca = Just (3,4), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
+        ]
+    }
+
 -- | Função que verifica se um movimento é válido
 --
 -- __Regras:__
@@ -127,8 +143,9 @@ posicaoMovLivre n (Move d) e = if np == movePosicaoJanela (x,y) d mi then minhoc
           y = length (head (mapaEstado e))
 
 minhocaPodeIr :: Posicao -> Estado -> Bool
-minhocaPodeIr p e = ePosicaoMapaLivre p (mapaEstado e) && not (elem p pb)
+minhocaPodeIr p e = ePosicaoMapaLivre p (mapaEstado e) && not (elem p pb) && not (elem p pm)
     where pb = posicoesBarris (objetosEstado e)
+          pm = posicoesMinhocas (minhocasEstado e) 
 
 -- | Função auxiliar de várias funções que devolve uma certa minhoca, se exisitr 
 nMinhoca :: NumMinhoca -> [Minhoca] -> Maybe Minhoca
@@ -149,7 +166,7 @@ posicaoAbaixo (x,y) = (x+1,y)
 -- __Regras:__
 -- A minhoca salta se a direção for Norte/Nordeste/Noroeste e se estiver no chão 
 minhocaSalta :: NumMinhoca -> Jogada -> Estado -> Bool
-minhocaSalta n (Move d) e = if vidaMinhoca m == Morta then False else if d == Norte || d == Nordeste || d == Noroeste then eTerrenoOpaco pa else True
+minhocaSalta n (Move d) e = if vidaMinhoca m == Morta then False else if d == Norte || d == Nordeste || d == Noroeste then not (eTerrenoOpaco pa) else True
     where Just m = nMinhoca n (minhocasEstado e)
           Just pm = posicaoMinhoca m
           Just pa = encontraPosicaoMatriz (posicaoAbaixo pm) (mapaEstado e)
@@ -159,7 +176,13 @@ noAr :: NumMinhoca -> Jogada -> Estado -> Bool
 noAr n (Move _ ) e = let Just m = nMinhoca n (minhocasEstado e)
                          Just pm = posicaoMinhoca m
                          Just pa = encontraPosicaoMatriz (posicaoAbaixo pm) (mapaEstado e)
-                     in pa /= Ar && pa /= Agua
+                     in (pa /= Ar && pa /= Agua) || minhocaAbaixo pm e || barrilAbaixo pm e 
+
+minhocaAbaixo :: Posicao -> Estado -> Bool
+minhocaAbaixo p e = elem (posicaoAbaixo p) (posicoesMinhocas (minhocasEstado e))
+
+barrilAbaixo :: Posicao -> Estado -> Bool
+barrilAbaixo p e = elem (posicaoAbaixo p) (posicoesBarris (objetosEstado e))
 
 -- | Função que testa se um disparo efetuado é válido
 --
@@ -187,6 +210,6 @@ municaoSufic n (Dispara ta d) e
 
 -- | Função auxiliar da função 'dispValido' que testa se uma minhoca já tem um disparo do tipo que tenta efetuar no estado
 --
--- __OBS:__ A funão devolve /True/ se a minhoca poder efetuar o disparo, ou seja se __não existe__ já um disparo do mesmo tipo no estado  
+-- __OBS:__ A função devolve /True/ se a minhoca poder efetuar o disparo, ou seja se __não existe__ já um disparo do mesmo tipo no estado  
 jaTemDisparo :: NumMinhoca -> Jogada -> Estado -> Bool
 jaTemDisparo n (Dispara ta _) e = if numDisparos ta n (objetosEstado e) == 1 then False else True
