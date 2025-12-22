@@ -97,22 +97,6 @@ alteraMorre 0 (m:ms) (Move d) = (m {vidaMinhoca = Morta, posicaoMinhoca = Just (
     where Just pm = posicaoMinhoca m 
 alteraMorre n (m:ms) (Move d) = m : alteraMorre (n-1) ms (Move d)
 
-eteste = Estado
-    { mapaEstado =
-        [[Pedra,Pedra,Pedra,Ar,Ar,Ar,Ar,Terra,Terra,Terra]
-        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Terra,Terra,Terra]
-        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Terra,Terra,Terra]
-        ,[Agua,Agua,Agua,Pedra,Ar,Terra,Terra,Terra,Terra,Terra]
-        ,[Agua,Agua,Agua,Pedra,Pedra,Pedra,Terra,Terra,Terra,Terra]
-        ]
-    , objetosEstado =
-        []
-    , minhocasEstado =
-        [Minhoca {posicaoMinhoca = Just (2,4), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
-        ,Minhoca {posicaoMinhoca = Just (3,4), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
-        ]
-    }
-
 -- | Função que verifica se um movimento é válido
 --
 -- __Regras:__
@@ -166,7 +150,10 @@ posicaoAbaixo (x,y) = (x+1,y)
 -- __Regras:__
 -- A minhoca salta se a direção for Norte/Nordeste/Noroeste e se estiver no chão 
 minhocaSalta :: NumMinhoca -> Jogada -> Estado -> Bool
-minhocaSalta n (Move d) e = if vidaMinhoca m == Morta then False else if d == Norte || d == Nordeste || d == Noroeste then not (eTerrenoOpaco pa) else True
+minhocaSalta n (Move d) e
+ | vidaMinhoca m == Morta = False
+ | encontraPosicaoMatriz (posicaoAbaixo pm) (mapaEstado e) == Nothing = False
+ | otherwise = if d == Norte || d == Nordeste || d == Noroeste then if minhocaAbaixo pm e || barrilAbaixo pm e then True else eTerrenoOpaco pa else True
     where Just m = nMinhoca n (minhocasEstado e)
           Just pm = posicaoMinhoca m
           Just pa = encontraPosicaoMatriz (posicaoAbaixo pm) (mapaEstado e)
