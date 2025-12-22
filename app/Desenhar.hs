@@ -27,7 +27,7 @@ desenhaEstado textT textP textO e = Frames [terrenos,personagens,objetos]
             objetos = grid colunas linhas (desenhaObjeto e textO)
         
 desenhaMapa :: Estado -> TexturasT -> Int -> Int -> Frame
-desenhaMapa e textT i j = t' 
+desenhaMapa e textT i j = t'
             where Just t = encontraPosicaoMatriz (i,j) (mapaEstado e)
                   Just t' = lookup t textT
 
@@ -63,8 +63,8 @@ estadoInicial = Estado
         [[Pedra,Pedra,Pedra,Ar,Ar,Ar,Ar,Terra,Terra,Terra]
         ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Terra,Terra,Terra]
         ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Terra,Terra,Terra]
-        ,[Agua,Agua,Agua,Pedra,Ar,Terra,Terra,Terra,Terra,Terra]
-        ,[Agua,Agua,Agua,Pedra,Pedra,Pedra,Terra,Terra,Terra,Terra]
+        ,[Agua,Agua,Agua,Pedra,Ar,Ar,Terra,Terra,Terra,Terra]
+        ,[Agua,Agua,Agua,Pedra,Pedra,Ar,Terra,Terra,Terra,Terra]
         ]
     , objetosEstado =
         []
