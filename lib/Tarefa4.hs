@@ -9,6 +9,9 @@ module Tarefa4 where
 import Data.Either
 
 import Labs2025
+import Tarefa0_2025
+import Tarefa0_geral
+import Tarefa1
 import Tarefa2
 import Tarefa3
 
@@ -70,3 +73,32 @@ moveTatica n e
           Just (x,y) = posicaoMinhoca m
           esq = movePosicao Oeste (x,y)
           dir = movePosicao Este (x,y)
+
+bazucaCaminho :: Posicao -> Direcao -> Estado -> Bool
+bazucaCaminho p d e = if terrenoOpaco || barril || minhoca then True else if not (ePosicaoMatrizValida (proxPosicao) (mapaEstado e)) then False else bazucaCaminho (proxPosicao) d e
+    where proxPosicao = movePosicao d p
+          terrenoOpaco = case encontraPosicaoMatriz (proxPosicao) (mapaEstado e) of
+             Just t  -> eTerrenoOpaco t
+             Nothing -> False
+          barril = elem (proxPosicao) (posicoesBarris (objetosEstado e))
+          minhoca = minhocaNaPosicao (proxPosicao) (minhocasEstado e)
+
+minhocaNaPosicao :: Posicao -> [Minhoca] -> Bool
+minhocaNaPosicao _ [] = False
+minhocaNaPosicao p (m:ms) = if posicaoMinhoca m == Just p && vidaMinhoca m /= Morta then True else minhocaNaPosicao p ms
+
+estadoInicial = Estado
+    { mapaEstado =
+        [[Pedra,Pedra,Pedra,Ar,Ar,Ar,Ar,Terra,Terra,Terra]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Terra,Terra,Terra]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Terra,Terra,Terra]
+        ,[Agua,Agua,Agua,Pedra,Ar,Ar,Terra,Terra,Terra,Terra]
+        ,[Agua,Agua,Agua,Pedra,Pedra,Ar,Terra,Terra,Terra,Terra]
+        ]
+    , objetosEstado =
+        [Barril {posicaoBarril = (1,3), explodeBarril = False}]
+    , minhocasEstado =
+        [Minhoca {posicaoMinhoca = Just (2,4), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
+        ,Minhoca {posicaoMinhoca = Just (3,4), vidaMinhoca = Viva 100, jetpackMinhoca = 1, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
+        ]
+    }
