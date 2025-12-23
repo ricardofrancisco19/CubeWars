@@ -42,7 +42,7 @@ efetuaJogada n (Dispara ta d) e
 usaJetEscav :: NumMinhoca -> [Minhoca] -> Estado -> Jogada -> [Minhoca]
 usaJetEscav 0 (m:ms) e (Dispara ta d)
  | ta == Jetpack = if ePosicaoEstadoLivre pd e then (m {posicaoMinhoca = Just (movePosicao d p) , jetpackMinhoca = (jetpackMinhoca m) - 1}) : ms else if ePosicaoMatrizValida pd (mapaEstado e) == False then (m {posicaoMinhoca = Nothing, vidaMinhoca = Morta, jetpackMinhoca = (jetpackMinhoca m) - 1}) : ms else (m {jetpackMinhoca = (jetpackMinhoca m) - 1}) : ms
- | ta == Escavadora = if encontraPosicaoMatriz pd (mapaEstado e) == Nothing then (m {escavadoraMinhoca = (escavadoraMinhoca m) - 1}) : ms else if t == Pedra then (m {escavadoraMinhoca = (escavadoraMinhoca m) - 1}) : ms else (m {posicaoMinhoca = Just (movePosicao d p) , escavadoraMinhoca = (escavadoraMinhoca m) - 1}) : ms
+ | ta == Escavadora = if encontraPosicaoMatriz pd (mapaEstado e) == Nothing then (m {escavadoraMinhoca = (escavadoraMinhoca m) - 1}) : ms else if t == Agua then (m {escavadoraMinhoca = (escavadoraMinhoca m) - 1, vidaMinhoca = Morta, posicaoMinhoca = Just pd}) : ms else if t == Pedra || elem pd (posicoesMinhocas (m:ms)) || elem pd (posicoesBarris (objetosEstado e)) then (m {escavadoraMinhoca = (escavadoraMinhoca m) - 1}) : ms else (m {posicaoMinhoca = Just (movePosicao d p) , escavadoraMinhoca = (escavadoraMinhoca m) - 1}) : ms
     where Just p = posicaoMinhoca m
           pd = movePosicao d p
           Just t = encontraPosicaoMatriz pd (mapaEstado e)
