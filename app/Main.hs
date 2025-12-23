@@ -51,7 +51,9 @@ main = do
                               ("Mina",fMina),
                               ("Dinamite",fDinamite),
                               ("Barril",fBarril)]
-                 , minSelect = Just 0
-                 , teclas = []}
+                 , minSelect = 0
+                 , arma = Nothing
+                 , teclas = []
+                 , tela = Menu}
   
   playRelative janela fundo fr it desenha reageEventos reageTempo

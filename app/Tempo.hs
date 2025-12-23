@@ -15,9 +15,10 @@ type Segundos = Float
 
 -- | Função que avança o tempo no estado do jogo no Gloss.
 reageTempo :: Segundos -> Worms -> Worms
-reageTempo t w = w {estado = mov (teclas w) avancaTempo minhocaSelect , teclas = []}
-    where avancaTempo = avancaEstado (estado w)
-          Just minhocaSelect = minSelect w
+reageTempo t w
+ | tela w == Jogo = if arma w == Nothing then w {estado = mov (teclas w) avancaTempo $ minSelect w , teclas = []} else w {estado = avancaEstado (estado w)}
+ | otherwise = w
+        where avancaTempo = avancaEstado (estado w)
 
 mov :: [SpecialKey] -> Estado -> NumMinhoca -> Estado 
 mov ls e n
@@ -28,5 +29,5 @@ mov ls e n
  | elem KeyUp ls = efetuaJogada n (Move Norte) e
  | elem KeyDown ls = efetuaJogada n (Move Sul) e
  | elem KeyRight ls = efetuaJogada n (Move Este) e
- | elem KeyLeft ls = efetuaJogada n (Move Oeste) e  
+ | elem KeyLeft ls = efetuaJogada n (Move Oeste) e
  | otherwise = e
