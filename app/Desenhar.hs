@@ -14,10 +14,12 @@ import Tarefa1 (validaEstado)
 
 -- | Função que desenha o estado do jogo no Gloss.
 desenha :: Worms -> Frame
-desenha w = if validaEstado (estado w) then desenhaEstado (terrenos w) (personagens w) (objetos w) (estado w) else (absolute blank)
+desenha w
+ | tela w == Menu = solid red
+ | tela w == Jogo = if validaEstado (estado w) then desenhaEstado (terrenos w) (personagens w) (minSelect w) (objetos w) (estado w) else (absolute blank)
 
-desenhaEstado :: TexturasT -> TexturasP -> TexturasO -> Estado -> Frame
-desenhaEstado textT textP textO e = Frames [terrenos,personagens,objetos]
+desenhaEstado :: TexturasT -> TexturasP -> NumMinhoca -> TexturasO -> Estado -> Frame
+desenhaEstado textT textP nm textO e = Frames [terrenos,personagens,objetos,a]
             where
             (m:ms) = mapaEstado e
             colunas = length m
@@ -25,6 +27,7 @@ desenhaEstado textT textP textO e = Frames [terrenos,personagens,objetos]
             terrenos = grid colunas linhas (desenhaMapa e textT)
             personagens = grid colunas linhas (desenhaMinhoca e textP)
             objetos = grid colunas linhas (desenhaObjeto e textO)
+            a = Zoom 0.5 0.5 alignCenter $ banner (show nm) black
         
 desenhaMapa :: Estado -> TexturasT -> Int -> Int -> Frame
 desenhaMapa e textT i j = t'

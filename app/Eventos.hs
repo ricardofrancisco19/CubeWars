@@ -12,12 +12,18 @@ import Tarefa1
 
 -- | Função que altera o estado do jogo no Gloss.
 reageEventos :: Event -> Worms -> Worms
-reageEventos (EventKey (SpecialKey k) Down _ _) w = w {teclas = (teclas w) ++ [k]}
-reageEventos (EventKey (SpecialKey k) up _ _) w = w {teclas = delete k (teclas w)}
-reageEventos (EventKey (Char '1') Down _ _ ) w = w {minSelect = Just iNovo}
-    where Just m = minSelect w 
-          iNovo = selecionaMinhoca (estado w) m
+reageEventos e w
+ | tela w == Menu = reageEventosMenu e w
+ | tela w == Jogo = reageEventosJogo e w
 reageEventos _ w = w
+
+reageEventosJogo :: Event -> Worms -> Worms
+reageEventosJogo (EventKey (SpecialKey k) Down _ _) w = w {teclas = (teclas w) ++ [k]}
+reageEventosJogo (EventKey (SpecialKey k) up _ _) w = w {teclas = delete k (teclas w)}
+reageEventosJogo (EventKey (Char '1') Down _ _ ) w = if arma w == Nothing then w {minSelect = iNovo} else w {arma = Nothing} 
+    where m = minSelect w 
+          iNovo = selecionaMinhoca (estado w) m
+reageEventosJogo _ w = w
 
 delete :: Eq a => a -> [a] -> [a]
 delete _ [] = []
@@ -28,3 +34,6 @@ selecionaMinhoca e n = if iNovo > iMax then 0 else iNovo
     where iMax = minhocaMax (minhocasEstado e)
           iNovo = n + 1 
 
+reageEventosMenu :: Event -> Worms -> Worms
+reageEventosMenu (EventKey (SpecialKey KeyEnter) Down _ _) w = w {tela = Jogo}
+reageEventosMenu _ w = w

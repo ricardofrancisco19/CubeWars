@@ -32,6 +32,7 @@ avancaEstado e@(Estado mapa objetos minhocas) = foldr aplicaDanos e' danoss
 avancaMinhoca :: Estado -> NumMinhoca -> Minhoca -> Minhoca
 avancaMinhoca e i m
  | posicaoMinhoca mi == Nothing = mi {posicaoMinhoca = Nothing, vidaMinhoca = Morta}
+ | vidaMinhoca mi == Viva 0 = if eLivreSemDisparo pa e then mi {posicaoMinhoca = Just pa, vidaMinhoca = Morta} else mi {vidaMinhoca = Morta}
  | eLivreSemDisparo pa e = if t == Agua then mi {posicaoMinhoca = Just pa, vidaMinhoca = Morta} else mi {posicaoMinhoca = Just pa}
  | otherwise = if ePosicaoMatrizValida pa (mapaEstado e) then mi else mi {posicaoMinhoca = Nothing, vidaMinhoca = Morta}
     where Just mi = nMinhoca i (minhocasEstado e)
@@ -57,6 +58,7 @@ avancaBarril e i o = if explodeBarril o then Right (danosBarril o (mapaEstado e)
 -- | Função que devolve o resultado da passagem de um tick numa Mina
 avancaMina :: Estado -> NumObjeto -> Objeto -> Either Objeto Danos
 avancaMina e i o
+ | not (ePosicaoMatrizValida pa (mapaEstado e)) = Right [] 
  | tempoDisparo o == Nothing = if ativaMina 0 o ds (minhocasEstado e) (mapaEstado e) then Left (o {direcaoDisparo = Norte,tempoDisparo = Just 2}) else if eLivreSemDisparo pa e == False && ePosicaoMatrizValida pa (mapaEstado e) then Left (o {direcaoDisparo = Norte}) else if ePosicaoMatrizValida pa (mapaEstado e) then Left (o {direcaoDisparo = Norte, posicaoDisparo = pa}) else Right []
  | td == 0 = if ePosicaoMatrizValida pa (mapaEstado e) then Right ds else Right []
  | otherwise = if eLivreSemDisparo pa e == False && ePosicaoMatrizValida pa (mapaEstado e) then Left (o {direcaoDisparo = Norte, tempoDisparo = (Just (td -1))}) else if ePosicaoMatrizValida pa (mapaEstado e) then Left (o {direcaoDisparo = Norte, posicaoDisparo = pa,tempoDisparo = (Just (td -1))}) else Right []
