@@ -31,10 +31,20 @@ desenhaMapa e textT i j = t'
             where Just t = encontraPosicaoMatriz (i,j) (mapaEstado e)
                   Just t' = lookup t textT
 
+minhocaVivaNaPosicao :: Posicao -> [Minhoca] -> Bool
+minhocaVivaNaPosicao _ [] = False
+minhocaVivaNaPosicao p (m:ms) =
+  if posicaoMinhoca m == Just p && vidaMinhoca m /= Morta
+     then True
+     else minhocaVivaNaPosicao p ms
+
 desenhaMinhoca :: Estado -> TexturasP -> Int -> Int -> Frame 
-desenhaMinhoca e textP i j = if elem (i,j) m then im else (absolute blank) 
-            where m = posicoesMinhocas (minhocasEstado e)
-                  Just im = lookup "Minhoca" textP
+desenhaMinhoca e textP i j =
+  if minhocaVivaNaPosicao (i,j) (minhocasEstado e)
+     then im
+     else absolute blank
+  where
+    Just im = lookup "Minhoca" textP
 
 desenhaObjeto :: Estado -> TexturasO -> Int -> Int -> Frame
 desenhaObjeto e textO i j = if haObj == Nothing then absolute blank else im
