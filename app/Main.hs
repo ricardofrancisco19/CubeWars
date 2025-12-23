@@ -46,7 +46,7 @@ main = do
                                (Agua,fAgua),
                                (Pedra,fPedra),
                                (Ar,fAr)]
-                 , personagens = [("Minhoca",fMinhoca)]
+                 , personagens = [("SVivo",fMinhoca)]
                  , objetos = [("Bazuca",fBazuca),
                               ("Mina",fMina),
                               ("Dinamite",fDinamite),

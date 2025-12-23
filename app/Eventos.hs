@@ -23,6 +23,8 @@ reageEventosJogo (EventKey (SpecialKey k) up _ _) w = w {teclas = delete k (tecl
 reageEventosJogo (EventKey (Char '1') Down _ _ ) w = if arma w == Nothing then w {minSelect = iNovo} else w {arma = Nothing} 
     where m = minSelect w 
           iNovo = selecionaMinhoca (estado w) m
+reageEventosJogo (EventKey (Char '2') Down _ _ ) w = w {arma = proximaArma (arma w)} 
+reageEventosJogo (EventKey (Char 'm') Down _ _ ) w = w {tela = Menu} 
 reageEventosJogo _ w = w
 
 delete :: Eq a => a -> [a] -> [a]
@@ -33,6 +35,15 @@ selecionaMinhoca :: Estado -> NumMinhoca -> NumMinhoca
 selecionaMinhoca e n = if iNovo > iMax then 0 else iNovo 
     where iMax = minhocaMax (minhocasEstado e)
           iNovo = n + 1 
+
+proximaArma :: Maybe TipoArma -> Maybe TipoArma
+proximaArma tp = case tp of 
+    Nothing         -> Just Jetpack
+    Just Jetpack    -> Just Escavadora
+    Just Escavadora -> Just Bazuca
+    Just Bazuca     -> Just Dinamite
+    Just Dinamite   -> Just Mina
+    Just Mina       -> Just Jetpack
 
 reageEventosMenu :: Event -> Worms -> Worms
 reageEventosMenu (EventKey (SpecialKey KeyEnter) Down _ _) w = w {tela = Jogo}
