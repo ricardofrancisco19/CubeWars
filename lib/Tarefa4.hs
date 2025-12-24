@@ -47,13 +47,28 @@ avancaObjetoJogada e objetos (i,objeto') = if elem objeto' objetos
 
 -- | Para um número de ticks desde o início da tática, dado um estado, determina a próxima jogada.
 jogadaTatica :: Ticks -> Estado -> (NumMinhoca,Jogada)
-jogadaTatica t e 
-  | bazucaMinhoca min >= 1 = (indiceMinViva, (Dispara Bazuca Este))
-  | otherwise = (indiceMinViva, move) 
+jogadaTatica t e
+ | mn >= 1 = if minhocaAreaMina min (minhocasEstado e) then (iViva, Dispara Mina Sul) else (iViva, Dispara Mina Nordeste)
+ | bz >= 1 && norte    = (iViva, Dispara Bazuca Norte)
+ | bz >= 1 && nordeste = (iViva, Dispara Bazuca Nordeste)
+ | bz >= 1 && noroeste = (iViva, Dispara Bazuca Noroeste)
+ | bz >= 1 && este     = (iViva, Dispara Bazuca Este)
+ | bz >= 1 && oeste    = (iViva, Dispara Bazuca Oeste)
+ | bz >= 1             = (iViva, Dispara Bazuca Sul)
+ | otherwise           = (iViva, move)
     where minhocas = minhocasEstado e
-          indiceMinViva = minViva 0 minhocas 
-          min = minhocas !! indiceMinViva
-          move = moveTatica indiceMinViva e
+          iViva = minViva 0 minhocas 
+          min = minhocas !! iViva
+          bz = bazucaMinhoca min
+          mn = minaMinhoca min
+          move = moveTatica iViva e
+          Just pm = posicaoMinhoca min
+          norte = bazucaCaminho pm Norte e
+          nordeste = bazucaCaminho pm Nordeste e
+          noroeste = bazucaCaminho pm Noroeste e
+          este = bazucaCaminho pm Este e
+          oeste = bazucaCaminho pm Oeste e
+          estadoSeguinte = avancaEstado e
 
 minViva :: Int -> [Minhoca] -> Int
 minViva i [] = 0
@@ -75,7 +90,7 @@ moveTatica n e
           dir = movePosicao Este (x,y)
 
 bazucaCaminho :: Posicao -> Direcao -> Estado -> Bool
-bazucaCaminho p d e = if terrenoOpaco || barril || minhoca then True else if not (ePosicaoMatrizValida (proxPosicao) (mapaEstado e)) then False else bazucaCaminho (proxPosicao) d e
+bazucaCaminho p d e = if barril || minhoca || terrenoOpaco then True else if not (ePosicaoMatrizValida (proxPosicao) (mapaEstado e)) then False else bazucaCaminho (proxPosicao) d e
     where proxPosicao = movePosicao d p
           terrenoOpaco = case encontraPosicaoMatriz (proxPosicao) (mapaEstado e) of
              Just t  -> eTerrenoOpaco t
@@ -86,6 +101,16 @@ bazucaCaminho p d e = if terrenoOpaco || barril || minhoca then True else if not
 minhocaNaPosicao :: Posicao -> [Minhoca] -> Bool
 minhocaNaPosicao _ [] = False
 minhocaNaPosicao p (m:ms) = if posicaoMinhoca m == Just p && vidaMinhoca m /= Morta then True else minhocaNaPosicao p ms
+
+minhocaAreaMina :: Minhoca -> [Minhoca] -> Bool
+minhocaAreaMina m mis = if elem norte pmis || elem sul pmis || elem este pmis || elem oeste pmis then True else False
+    where Just pm = posicaoMinhoca m
+          norte = movePosicao Norte pm
+          sul = movePosicao Sul pm
+          oeste = movePosicao Oeste pm
+          este = movePosicao Este pm
+          pmis = posicoesMinhocas mis
+
 
 estadoInicial = Estado
     { mapaEstado =
