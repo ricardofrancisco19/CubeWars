@@ -37,13 +37,12 @@ desenhaMapa e textT i j = t'
 
 desenhaMinhoca :: Estado -> TexturasP -> Int -> Int -> Frame 
 desenhaMinhoca e textP i j
- | elem (i,j) $ minhocasVivas (minhocasEstado e) = im
- | elem (i,j) $ minhocasMortas (minhocasEstado e) = absolute circuloVermelho
+ | elem (i,j) $ minhocasVivas (minhocasEstado e) = steve
+ | elem (i,j) $ minhocasMortas (minhocasEstado e) = grave
  | otherwise = absolute blank
     where
-    Just im = lookup "SVivo" textP
-    circulo = Circle 50
-    circuloVermelho = Color red circulo
+    Just steve = lookup "SVivo" textP
+    Just grave = lookup "Morto" textP
 
 minhocasVivas :: [Minhoca] -> [Posicao]
 minhocasVivas [] = []

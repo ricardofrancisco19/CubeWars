@@ -22,31 +22,34 @@ fr = 2
 -- | Função principal que invoca o Gloss para correr o jogo.
 main :: IO ()
 main = do
-  terra <- loadBMP "Terra.bmp"
-  agua <- loadBMP "Agua.bmp"
-  pedra <- loadBMP "pedra.bmp"
-  ar <- loadBMP "ceu.bmp"
-  Just minhoca <- loadJuicy "SteveMine.png"
-  Just bazuca <- loadJuicy "Bazuca.png"
-  Just mina <- loadJuicy "Mina.png"
+  terra         <- loadBMP "Terra.bmp"
+  agua          <- loadBMP "Agua.bmp"
+  pedra         <- loadBMP "pedra.bmp"
+  ar            <- loadBMP "ceu.bmp"
+  Just minhoca  <- loadJuicy "SteveMine.png"
+  Just bazuca   <- loadJuicy "Bazuca.png"
+  Just mina     <- loadJuicy "Mina.png"
   Just dinamite <- loadJuicy "Dinamite.png"
-  Just barril <- loadJuicy "Barril.png"
+  Just barril   <- loadJuicy "Barril.png"
+  Just grave    <- loadJuicy "Grave.png" 
 
-  let fAgua = Stretch Nothing agua
-      fTerra = Stretch Nothing terra
-      fPedra = Stretch Nothing pedra
-      fAr = Stretch Nothing ar
-      fMinhoca = Stretch Nothing minhoca
-      fBazuca = fit Nothing alignCenter bazuca 
-      fMina = fit Nothing alignBottomLeft mina
+  let fAgua     = Stretch Nothing agua
+      fTerra    = Stretch Nothing terra
+      fPedra    = Stretch Nothing pedra
+      fAr       = Stretch Nothing ar
+      fMinhoca  = Stretch Nothing minhoca
+      fBazuca   = fit Nothing alignCenter bazuca 
+      fMina     = fit Nothing alignBottomLeft mina
       fDinamite = fit Nothing alignBottomLeft dinamite
-      fBarril = fit Nothing alignBottom barril 
+      fBarril   = fit Nothing alignBottom barril
+      fgrave    = Stretch Nothing grave
       it = Worms { estado = estadoInicial 
                  , terrenos = [(Terra,fTerra),
                                (Agua,fAgua),
                                (Pedra,fPedra),
                                (Ar,fAr)]
-                 , personagens = [("SVivo",fMinhoca)]
+                 , personagens = [("SVivo",fMinhoca),
+                                  ("Morto",fgrave)]
                  , objetos = [("Bazuca",fBazuca),
                               ("Mina",fMina),
                               ("Dinamite",fDinamite),
