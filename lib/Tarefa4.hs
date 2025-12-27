@@ -89,15 +89,14 @@ moveTatica n e
           esq = movePosicao Oeste (x,y)
           dir = movePosicao Este (x,y)
 
+-- | Função que analisa o percurso da bazuca, identificando alvos relevantes como a minhoca e o Barril 
 bazucaCaminho :: Posicao -> Direcao -> Estado -> Bool
-bazucaCaminho p d e = if barril || minhoca || terrenoOpaco then True else if not (ePosicaoMatrizValida (proxPosicao) (mapaEstado e)) then False else bazucaCaminho (proxPosicao) d e
+bazucaCaminho p d e = if barril || minhoca then True else if not (ePosicaoMatrizValida (proxPosicao) (mapaEstado e)) then False else bazucaCaminho (proxPosicao) d e
     where proxPosicao = movePosicao d p
-          terrenoOpaco = case encontraPosicaoMatriz (proxPosicao) (mapaEstado e) of
-             Just t  -> eTerrenoOpaco t
-             Nothing -> False
           barril = elem (proxPosicao) (posicoesBarris (objetosEstado e))
           minhoca = minhocaNaPosicao (proxPosicao) (minhocasEstado e)
 
+-- | Função auxiliar da função 'bazucaCaminho' que verifica se uma minhoca está viva e tem posição
 minhocaNaPosicao :: Posicao -> [Minhoca] -> Bool
 minhocaNaPosicao _ [] = False
 minhocaNaPosicao p (m:ms) = if posicaoMinhoca m == Just p && vidaMinhoca m /= Morta then True else minhocaNaPosicao p ms
@@ -111,6 +110,20 @@ minhocaAreaMina m mis = if elem norte pmis || elem sul pmis || elem este pmis ||
           este = movePosicao Este pm
           pmis = posicoesMinhocas mis
 
+-- | Função que evita fazer um disparo de bazuca quando a explosão acontece demasiado perto da minhoca
+podeDisparar :: Posicao -> Direcao -> Estado -> Bool
+podeDisparar p d e = if not (ePosicaoMatrizValida (proxPosicao) (mapaEstado e)) then True else if not (terrenoOpaco || barril || minhoca) then podeDisparar p d e else if elem (proxPosicao) (posicoesAoLado p) then False else True 
+    where proxPosicao = movePosicao d p 
+          terrenoOpaco = case encontraPosicaoMatriz (proxPosicao) (mapaEstado e) of 
+            Just t  -> eTerrenoOpaco t
+            Nothing -> False 
+          barril = elem (proxPosicao) (posicoesBarris (objetosEstado e))
+          minhoca = minhocaNaPosicao (proxPosicao) (minhocasEstado e)
+          pm = posicaoMinhoca p
+          pd = 
+
+posicoesAoLado :: Posicao -> [Posicao] 
+posicoesAoLado (x,y) = [(x-1,y),(x-1,y+1),(x,y+1),(x+1,y+1),(x+1,y),(x+1,y-1),(x,y-1),(x-1,y-1)]  
 
 estadoInicial = Estado
     { mapaEstado =

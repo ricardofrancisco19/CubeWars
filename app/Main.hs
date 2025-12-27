@@ -31,7 +31,8 @@ main = do
   Just mina     <- loadJuicy "Mina.png"
   Just dinamite <- loadJuicy "Dinamite.png"
   Just barril   <- loadJuicy "Barril.png"
-  Just grave    <- loadJuicy "Grave.png" 
+  Just grave    <- loadJuicy "Grave.png"
+  Just sBz      <- loadJuicy "SteveBazuca.png"
 
   let fAgua     = Stretch Nothing agua
       fTerra    = Stretch Nothing terra
@@ -43,13 +44,16 @@ main = do
       fDinamite = fit Nothing alignBottomLeft dinamite
       fBarril   = fit Nothing alignBottom barril
       fgrave    = Stretch Nothing grave
-      it = Worms { estado = estadoInicial 
+      fsBz      = Stretch Nothing sBz
+      it = Worms { estado = estadoInicial
+                 , estadoA = estadoInicial
                  , terrenos = [(Terra,fTerra),
                                (Agua,fAgua),
                                (Pedra,fPedra),
                                (Ar,fAr)]
                  , personagens = [("SVivo",fMinhoca),
-                                  ("Morto",fgrave)]
+                                  ("Morto",fgrave),
+                                  ("SBz",fsBz)]
                  , objetos = [("Bazuca",fBazuca),
                               ("Mina",fMina),
                               ("Dinamite",fDinamite),
