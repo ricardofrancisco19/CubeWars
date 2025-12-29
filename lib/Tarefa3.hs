@@ -69,11 +69,13 @@ avancaMina e i o
 -- | Função que verifica se uma Mina é ativada (começa a contagem regressiva)
 ativaMina :: Int -> Objeto -> Danos -> [Minhoca] -> Mapa -> Bool
 ativaMina _ _ _ [] _ = False
-ativaMina i o ds (m:ms) ma = 
-    let ad = posicoesDanos (danosMina o ma)
-        nm = [0..] !! i
-        Just pm = posicaoMinhoca m
-    in if elem pm ad then if nm == donoDisparo o then ativaMina (i+1) o ds ms ma else True else ativaMina (i+1) o ds ms ma   
+ativaMina i o ds (m:ms) ma
+ | posicaoMinhoca m == Nothing = ativaMina (i+1) o ds ms ma
+ | elem pm ad = if nm == donoDisparo o then ativaMina (i+1) o ds ms ma else True
+ | otherwise = ativaMina (i+1) o ds ms ma
+    where ad = posicoesDanos (danosMina o ma)
+          nm = [0..] !! i
+          Just pm = posicaoMinhoca m
 
 -- | Função auxiliar da função 'ativaMina' que devolve a área coberta por uma lista de danos
 posicoesDanos :: Danos -> [Posicao]
