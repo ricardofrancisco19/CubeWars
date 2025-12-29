@@ -42,9 +42,9 @@ main = do
   Just soDina    <- loadJuicy "assets/SoDinamite.png"
   Just seDina    <- loadJuicy "assets/SeDinamite.png" 
   Just grave     <- loadJuicy "assets/Grave.png"
-  Just menuPlay  <- loadJuicy "menuPlay.png"
-  Just menuTutorial <- loadJuicy "menuTutorial.png"
-  Just menuExit  <- loadJuicy "menuExit.png"
+  Just menuPlay  <- loadJuicy "assets/menuPlay.png"
+  Just menuTutorial <- loadJuicy "assets/menuTutorial.png"
+  Just menuExit  <- loadJuicy "assets/menuExit.png"
 
   Just steve     <- loadJuicy "assets/Steve.png"
   Just sBzNt     <- loadJuicy "assets/sBzNt.png"
@@ -218,7 +218,7 @@ main = do
                  , teclas = []
 
                  , tela = Menu Play
-                 
+
                  , menuImagens = (fMenuPlay, fMenuTutorial, fMenuExit)}
   
   playRelative janela fundo fr it desenha reageEventos reageTempo
