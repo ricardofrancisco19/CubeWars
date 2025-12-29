@@ -6,7 +6,7 @@ import Graphics.Gloss.Relative
 
 -- | Estado do jogo no Gloss.
 
-data Worms = Worms {estado :: Estado , terrenos :: TexturasT, personagens :: TexturasP, objetos :: TexturasO , minSelect :: NumMinhoca, arma :: Maybe TipoArma , teclas :: [SpecialKey], tela :: Tela}
+data Worms = Worms {estado :: Estado , terrenos :: TexturasT, personagens :: TexturasP, objetos :: TexturasO , minSelect :: NumMinhoca, arma :: Maybe TipoArma , teclas :: [SpecialKey], tela :: Tela, menuImagens :: MenuImagens}
 
 type TexturasT = [(Terreno,Frame)]
 
@@ -14,7 +14,12 @@ type TexturasP = [(String,Frame)]
 
 type TexturasO = [(String,Frame)]
 
-data Tela = Menu | Jogo
+data Tela = Menu OpcaoMenu | Jogo
     deriving (Eq,Show)
+
+type MenuImagens = (Frame, Frame, Frame)
+
+data OpcaoMenu = Play | Tutorial | Exit
+  deriving (Eq, Show)
 
 

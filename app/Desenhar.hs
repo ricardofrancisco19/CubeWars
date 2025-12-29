@@ -14,9 +14,9 @@ import Tarefa1 (validaEstado)
 
 -- | Função que desenha o estado do jogo no Gloss.
 desenha :: Worms -> Frame
-desenha w
- | tela w == Menu = solid red
- | tela w == Jogo = if validaEstado (estado w) then desenhaEstado (terrenos w) (personagens w) (minSelect w) (arma w) (objetos w) (estado w) else (absolute blank)
+desenha w = case tela w of
+             Menu op -> desenhaMenu op (menuImagens w)
+             Jogo -> if validaEstado (estado w) then desenhaEstado (terrenos w) (personagens w) (minSelect w) (arma w) (objetos w) (estado w) else (absolute blank)
 
 desenhaEstado :: TexturasT -> TexturasP -> NumMinhoca -> Maybe TipoArma -> TexturasO -> Estado -> Frame
 desenhaEstado textT textP nm ta textO e = Frames [terrenos,personagens,objetos,a,b]
@@ -102,6 +102,11 @@ nomeDoObjeto o = if eBarril o then "Barril" else case tipoDisparo o of
                                                       Bazuca -> "Bazuca" 
                                                       Mina -> "Mina" 
                                                       Dinamite -> "Dinamite"
+
+desenhaMenu :: OpcaoMenu -> MenuImagens -> Frame
+desenhaMenu Play     (p,_,_) = p
+desenhaMenu Tutorial (_,t,_) = t
+desenhaMenu Exit     (_,_,e) = e
        
 estadoInicial = Estado
     { mapaEstado =
@@ -117,4 +122,4 @@ estadoInicial = Estado
         [Minhoca {posicaoMinhoca = Just (2,4), vidaMinhoca = Morta, jetpackMinhoca = 50, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ,Minhoca {posicaoMinhoca = Just (3,4), vidaMinhoca = Viva 100, jetpackMinhoca = 50, escavadoraMinhoca = 1, bazucaMinhoca = 1, minaMinhoca = 1, dinamiteMinhoca = 1}
         ]
-    }
+    }   

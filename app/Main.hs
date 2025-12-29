@@ -31,6 +31,9 @@ main = do
   Just mina <- loadJuicy "Mina.png"
   Just dinamite <- loadJuicy "Dinamite.png"
   Just barril <- loadJuicy "Barril.png"
+  Just menuPlay <- loadJuicy "menuPlay.png"
+  Just menuTutorial <- loadJuicy "menuTutorial.png"
+  Just menuExit <- loadJuicy "menuExit.png"
 
   let fAgua = Stretch Nothing agua
       fTerra = Stretch Nothing terra
@@ -41,6 +44,9 @@ main = do
       fMina = fit Nothing alignBottomLeft mina
       fDinamite = fit Nothing alignBottomLeft dinamite
       fBarril = fit Nothing alignBottom barril 
+      fMenuPlay = Stretch Nothing menuPlay
+      fMenuTutorial = Stretch Nothing menuTutorial
+      fMenuExit = Stretch Nothing menuExit
       it = Worms { estado = estadoInicial 
                  , terrenos = [(Terra,fTerra),
                                (Agua,fAgua),
@@ -54,6 +60,7 @@ main = do
                  , minSelect = 0
                  , arma = Nothing
                  , teclas = []
-                 , tela = Menu}
+                 , tela = Menu Play
+                 , menuImagens = (fMenuPlay, fMenuTutorial, fMenuExit)}
   
   playRelative janela fundo fr it desenha reageEventos reageTempo

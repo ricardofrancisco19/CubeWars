@@ -110,21 +110,6 @@ minhocaAreaMina m mis = if elem norte pmis || elem sul pmis || elem este pmis ||
           este = movePosicao Este pm
           pmis = posicoesMinhocas mis
 
--- | Função que evita fazer um disparo de bazuca quando a explosão acontece demasiado perto da minhoca
-podeDisparar :: Posicao -> Direcao -> Estado -> Bool
-podeDisparar p d e = if not (ePosicaoMatrizValida (proxPosicao) (mapaEstado e)) then True else if not (terrenoOpaco || barril || minhoca) then podeDisparar p d e else if elem (proxPosicao) (posicoesAoLado p) then False else True 
-    where proxPosicao = movePosicao d p 
-          terrenoOpaco = case encontraPosicaoMatriz (proxPosicao) (mapaEstado e) of 
-            Just t  -> eTerrenoOpaco t
-            Nothing -> False 
-          barril = elem (proxPosicao) (posicoesBarris (objetosEstado e))
-          minhoca = minhocaNaPosicao (proxPosicao) (minhocasEstado e)
-          pm = posicaoMinhoca p
-          pd = 
-
-posicoesAoLado :: Posicao -> [Posicao] 
-posicoesAoLado (x,y) = [(x-1,y),(x-1,y+1),(x,y+1),(x+1,y+1),(x+1,y),(x+1,y-1),(x,y-1),(x-1,y-1)]  
-
 estadoInicial = Estado
     { mapaEstado =
         [[Pedra,Pedra,Pedra,Ar,Ar,Ar,Ar,Terra,Terra,Terra]
