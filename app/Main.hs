@@ -30,16 +30,12 @@ main = do
   Just bazuca   <- loadJuicy "Bazuca.png"
   Just mina     <- loadJuicy "Mina.png"
   Just dinamite <- loadJuicy "Dinamite.png"
-<<<<<<< HEAD
   Just barril <- loadJuicy "Barril.png"
   Just menuPlay <- loadJuicy "menuPlay.png"
   Just menuTutorial <- loadJuicy "menuTutorial.png"
   Just menuExit <- loadJuicy "menuExit.png"
-=======
-  Just barril   <- loadJuicy "Barril.png"
   Just grave    <- loadJuicy "Grave.png"
   Just sBz      <- loadJuicy "SteveBazuca.png"
->>>>>>> 6ade73cc6153c97335c867cf3a498b178dfb1e3a
 
   let fAgua     = Stretch Nothing agua
       fTerra    = Stretch Nothing terra
@@ -49,19 +45,14 @@ main = do
       fBazuca   = fit Nothing alignCenter bazuca 
       fMina     = fit Nothing alignBottomLeft mina
       fDinamite = fit Nothing alignBottomLeft dinamite
-<<<<<<< HEAD
-      fBarril = fit Nothing alignBottom barril 
+      fBarril   = fit Nothing alignBottom barril 
       fMenuPlay = Stretch Nothing menuPlay
       fMenuTutorial = Stretch Nothing menuTutorial
       fMenuExit = Stretch Nothing menuExit
-      it = Worms { estado = estadoInicial 
-=======
-      fBarril   = fit Nothing alignBottom barril
       fgrave    = Stretch Nothing grave
       fsBz      = Stretch Nothing sBz
       it = Worms { estado = estadoInicial
                  , estadoA = estadoInicial
->>>>>>> 6ade73cc6153c97335c867cf3a498b178dfb1e3a
                  , terrenos = [(Terra,fTerra),
                                (Agua,fAgua),
                                (Pedra,fPedra),

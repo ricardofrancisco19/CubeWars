@@ -49,13 +49,16 @@ avancaObjetoJogada e objetos (i,objeto') = if elem objeto' objetos
 jogadaTatica :: Ticks -> Estado -> (NumMinhoca,Jogada)
 jogadaTatica t e
  | mn >= 1 = if minhocaAreaMina min (minhocasEstado e) then (iViva, Dispara Mina Sul) else (iViva, Dispara Mina Nordeste)
- | bz >= 1 && norte    = (iViva, Dispara Bazuca Norte)
- | bz >= 1 && nordeste = (iViva, Dispara Bazuca Nordeste)
- | bz >= 1 && noroeste = (iViva, Dispara Bazuca Noroeste)
- | bz >= 1 && este     = (iViva, Dispara Bazuca Este)
- | bz >= 1 && oeste    = (iViva, Dispara Bazuca Oeste)
- | bz >= 1             = (iViva, Dispara Bazuca Sul)
- | otherwise           = (iViva, move)
+ | bz >= 1 && norte        = (iViva, Dispara Bazuca Norte)
+ | bz >= 1 && nordeste     = (iViva, Dispara Bazuca Nordeste)
+ | bz >= 1 && noroeste     = (iViva, Dispara Bazuca Noroeste)
+ | bz >= 1 && este         = (iViva, Dispara Bazuca Este)
+ | bz >= 1 && oeste        = (iViva, Dispara Bazuca Oeste)
+ | bz >= 1                 = (iViva, Dispara Bazuca Sul)
+ | esc >= 1 && escavaSul   = (iViva, Dispara Escavadora Sul)
+ | esc >= 1 && escavaEste  = (iViva, Dispara Escavadora Este)
+ | esc >= 1 && escavaOeste = (iViva, Dispara Escavadora Oeste)
+ | otherwise               = (iViva, move)
     where minhocas = minhocasEstado e
           iViva = minViva 0 minhocas 
           min = minhocas !! iViva
@@ -69,6 +72,10 @@ jogadaTatica t e
           este = bazucaCaminho pm Este e
           oeste = bazucaCaminho pm Oeste e
           estadoSeguinte = avancaEstado e
+          esc = escavadoraMinhoca min
+          escavaSul = escavadoraCaminho pm Sul  esc e
+          escavaEste = escavadoraCaminho pm Este esc e
+          escavaOeste = escavadoraCaminho pm Oeste esc e
 
 minViva :: Int -> [Minhoca] -> Int
 minViva i [] = 0
@@ -109,6 +116,15 @@ minhocaAreaMina m mis = if elem norte pmis || elem sul pmis || elem este pmis ||
           oeste = movePosicao Oeste pm
           este = movePosicao Este pm
           pmis = posicoesMinhocas mis
+
+escavadoraCaminho :: Posicao -> Direcao -> Int -> Estado -> Bool
+escavadoraCaminho _ _ balas _ | balas <= 0 = True
+escavadoraCaminho p d balas e = case encontraPosicaoMatriz prox (mapaEstado e) of
+                                 Nothing     -> True          
+                                 Just Pedra  -> False         
+                                 Just _      -> escavadoraCaminho prox d (balas - 1) e
+                               where
+                                 prox = movePosicao d p
 
 estadoInicial = Estado
     { mapaEstado =
