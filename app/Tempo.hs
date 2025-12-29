@@ -16,10 +16,10 @@ type Segundos = Float
 -- | Função que avança o tempo no estado do jogo no Gloss.
 reageTempo :: Segundos -> Worms -> Worms
 reageTempo t w
- | tela w == Jogo = if arma w == Nothing then w {estado = mov (teclas w) avancaTempo $ minSelect w , teclas = []} else if teclas w == [] then w {estado = avancaEstado (estado w)} else w {estado = disparar (teclas w) (estado w) (minSelect w) armaD}
+ | tela w == Jogo = if arma w == Nothing then w {estado = mov (teclas w) avancaTempo $ minSelect w , teclas = [], estadoA = estado w} else if teclas w == [] then w {estado = avancaEstado (estado w), estadoA = estado w}  else w {estado = disparar (teclas w) (estado w) (minSelect w) armaD, estadoA = estado w}
  | otherwise = w
         where avancaTempo = avancaEstado (estado w)
-              Just armaD = arma w 
+              Just armaD = arma w
 
 mov :: [SpecialKey] -> Estado -> NumMinhoca -> Estado 
 mov ls e n
