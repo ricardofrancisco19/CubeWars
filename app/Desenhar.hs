@@ -18,9 +18,9 @@ import Tempo
 
 -- | Função que desenha o estado do jogo no Gloss.
 desenha :: Worms -> Frame
-desenha w
- | tela w == Menu = solid red
- | tela w == Jogo = if validaEstado (estado w) then desenhaEstado (terrenos w) (personagens w) (minSelect w) (arma w) (objetos w) (estado w) (estadoA w) else (absolute blank)
+desenha w = case tela w of
+             Menu op -> desenhaMenu op (menuImagens w)
+             Jogo -> if validaEstado (estado w) then desenhaEstado (terrenos w) (personagens w) (minSelect w) (arma w) (objetos w) (estado w) (estadoA w) else (absolute blank)
 
 desenhaEstado :: TexturasT -> TexturasP -> NumMinhoca -> Maybe TipoArma -> TexturasO -> Estado -> Estado -> Frame
 desenhaEstado textT textP nm ta textO e ea = Frames [jogo,asta]
@@ -350,7 +350,7 @@ nomeDoObjeto o = if eBarril o then "Barril" else case tipoDisparo o of
                                                       Escavadora -> "Escavadora"
                                                       Bazuca     -> "Bazuca" 
                                                       Mina       -> "Mina" 
-
+                                                      
 explosaoTerra :: Posicao -> Estado -> Estado -> Bool
 explosaoTerra p e ea = if pf == pi then True else False
     where mapaEAnterior = mapaEstado ea
@@ -433,6 +433,11 @@ barrilNExplode (o:os)
  | eBarril o = if explodeBarril o then barrilNExplode os else (posicaoBarril o) : barrilNExplode os
  | otherwise = barrilExplode os
 
+desenhaMenu :: OpcaoMenu -> MenuImagens -> Frame
+desenhaMenu Play     (p,_,_) = p
+desenhaMenu Tutorial (_,t,_) = t
+desenhaMenu Exit     (_,_,e) = e
+    
 estadoInicial = Estado
     { mapaEstado =
         [[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
@@ -451,4 +456,4 @@ estadoInicial = Estado
         ,Minhoca {posicaoMinhoca = Just (5,16), vidaMinhoca = Viva 100, jetpackMinhoca = 50, escavadoraMinhoca = 50, bazucaMinhoca = 50, minaMinhoca = 50, dinamiteMinhoca = 50}
         ,Minhoca {posicaoMinhoca = Just (5,4), vidaMinhoca = Viva 100, jetpackMinhoca = 50, escavadoraMinhoca = 50, bazucaMinhoca = 50, minaMinhoca = 50, dinamiteMinhoca = 50}
         ]
-    }
+    }   

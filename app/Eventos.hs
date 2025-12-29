@@ -12,9 +12,9 @@ import Tarefa1
 
 -- | Função que altera o estado do jogo no Gloss.
 reageEventos :: Event -> Worms -> Worms
-reageEventos e w
- | tela w == Menu = reageEventosMenu e w
- | tela w == Jogo = reageEventosJogo e w
+reageEventos e w = case tela w of 
+                    Menu _ -> reageEventosMenu e w
+                    Jogo   -> reageEventosJogo e w
 reageEventos _ w = w
 
 reageEventosJogo :: Event -> Worms -> Worms
@@ -24,7 +24,7 @@ reageEventosJogo (EventKey (Char '1') Down _ _ ) w = if arma w == Nothing then w
     where m = minSelect w 
           iNovo = selecionaMinhoca (estado w) m
 reageEventosJogo (EventKey (Char '2') Down _ _ ) w = w {arma = proximaArma (arma w)} 
-reageEventosJogo (EventKey (Char 'm') Down _ _ ) w = w {tela = Menu} 
+reageEventosJogo (EventKey (Char 'm') Down _ _ ) w = w {tela = Menu Play} 
 reageEventosJogo _ w = w
 
 delete :: Eq a => a -> [a] -> [a]
@@ -46,5 +46,25 @@ proximaArma tp = case tp of
     Just Mina       -> Just Jetpack
 
 reageEventosMenu :: Event -> Worms -> Worms
-reageEventosMenu (EventKey (SpecialKey KeyEnter) Down _ _) w = w {tela = Jogo}
+reageEventosMenu (EventKey (SpecialKey KeyDown) Down _ _) w = case tela w of
+                                                               Menu op -> w {tela = Menu (proximaOpcao op)}
+                                                               _       -> w
+reageEventosMenu (EventKey (SpecialKey KeyUp) Down _ _) w = case tela w of
+                                                             Menu op -> w {tela = Menu (opcaoAnterior op)}
+                                                             _       -> w
+
+reageEventosMenu (EventKey (SpecialKey KeyEnter) Down _ _) w = case tela w of 
+                                                                Menu Play -> w {tela = Jogo}
+                                                                Menu _    -> w
+                                                                _         -> w
 reageEventosMenu _ w = w
+
+proximaOpcao :: OpcaoMenu -> OpcaoMenu
+proximaOpcao Play = Tutorial
+proximaOpcao Tutorial = Exit
+proximaOpcao Exit = Play
+
+opcaoAnterior :: OpcaoMenu -> OpcaoMenu
+opcaoAnterior Play = Exit
+opcaoAnterior Tutorial = Play
+opcaoAnterior Exit = Tutorial

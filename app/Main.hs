@@ -22,6 +22,7 @@ fr = 2
 -- | Função principal que invoca o Gloss para correr o jogo.
 main :: IO ()
 main = do
+
 -- Sprites em Picture
   terra          <- loadBMP "assets/Terra.bmp"
   agua           <- loadBMP "assets/Agua.bmp"
@@ -41,6 +42,9 @@ main = do
   Just soDina    <- loadJuicy "assets/SoDinamite.png"
   Just seDina    <- loadJuicy "assets/SeDinamite.png" 
   Just grave     <- loadJuicy "assets/Grave.png"
+  Just menuPlay  <- loadJuicy "menuPlay.png"
+  Just menuTutorial <- loadJuicy "menuTutorial.png"
+  Just menuExit  <- loadJuicy "menuExit.png"
 
   Just steve     <- loadJuicy "assets/Steve.png"
   Just sBzNt     <- loadJuicy "assets/sBzNt.png"
@@ -142,6 +146,10 @@ main = do
       fhBzSe    = Stretch Nothing hBzSe
       fhBzSo    = Stretch Nothing hBzSo
       
+      fMenuPlay = Stretch Nothing menuPlay
+      fMenuTutorial = Stretch Nothing menuTutorial
+      fMenuExit = Stretch Nothing menuExit
+
       it = Worms { estado = estadoInicial
 
                  , estadoA = estadoInicial
@@ -209,6 +217,8 @@ main = do
 
                  , teclas = []
 
-                 , tela = Menu}
+                 , tela = Menu Play
+                 
+                 , menuImagens = (fMenuPlay, fMenuTutorial, fMenuExit)}
   
   playRelative janela fundo fr it desenha reageEventos reageTempo
