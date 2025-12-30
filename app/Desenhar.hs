@@ -29,64 +29,152 @@ desenhaEstado textT textP nm ta textO e ea = Frames [jogo,asta]
             colunas = length m
             linhas = length (m:ms)
             terrenos = grid colunas linhas (desenhaMapa e textT)
-            personagens = grid colunas linhas (desenhaMinhoca e textP ea)
+            personagens = grid colunas linhas (desenhaMinhoca e textP ea ta)
             objetos = grid colunas linhas (desenhaObjeto e ea textO)
             jogo = Zoom 1 0.75 alignTop $ Frames [terrenos,personagens,objetos,a,b]
-            asta = Zoom 1 0.25 alignBottom $ (grid 4 1 asra) 
+            asta = Zoom 1 0.25 alignBottom $ (grid 4 1 (desenhaStats nm ta)) 
             a = Zoom 0.5 0.5 alignCenter $ banner (show nm) black
             b = Zoom 0.5 0.5 alignCenter $ banner (show ta) red
 
-asra :: Int -> Int -> Frame
-asra i j
- | even j = solidEllipsis red
+desenhaStats :: NumMinhoca -> Maybe TipoArma -> Int -> Int -> Frame
+desenhaStats nm ta i j
+ | j == 0 = steveStats ta
  | otherwise = solidEllipsis blue
+
+steveStats :: Maybe TipoArma -> Frame
+steveStats ta = case ta of 
+    Just Bazuca -> solidEllipsis red
+    Just Jetpack -> solidEllipsis black
+    Just Dinamite -> solidEllipsis blue
+    _ -> solidEllipsis yellow
+
+--alexStats :: Estado -> Maybe TipoArma -> Frame
+--alexStats e ta =
+
 
 desenhaMapa :: Estado -> TexturasT -> Int -> Int -> Frame
 desenhaMapa e textT i j = t'
             where Just t = encontraPosicaoMatriz (i,j) (mapaEstado e)
                   Just t' = lookup t textT
 
-desenhaMinhoca :: Estado -> TexturasP -> Estado -> Int -> Int -> Frame 
-desenhaMinhoca e textP ea i j
+desenhaMinhoca :: Estado -> TexturasP -> Estado -> Maybe TipoArma -> Int -> Int -> Frame 
+desenhaMinhoca e textP ea ta i j
+
 --Sprites do Steve com bazuca
- | usaBazuca && dNorte && pSteve = sBzNt
- | usaBazuca && dSul && pSteve = sBzSl
- | usaBazuca && dEste && pSteve = sBzEs
- | usaBazuca && dOeste && pSteve = sBzOs
+ | usaBazuca && dNorte    && pSteve = sBzNt
+ | usaBazuca && dSul      && pSteve = sBzSl
+ | usaBazuca && dEste     && pSteve = sBzEs
+ | usaBazuca && dOeste    && pSteve = sBzOs
  | usaBazuca && dNordeste && pSteve = sBzNe
  | usaBazuca && dNoroeste && pSteve = sBzNo
- | usaBazuca && dSudeste && pSteve = sBzSe
+ | usaBazuca && dSudeste  && pSteve = sBzSe
  | usaBazuca && dSudoeste && pSteve = sBzSo
 
+--Sprites do Steve com mina
+ | usaMina && dNorte    && pSteve = sMnNt
+ | usaMina && dSul      && pSteve = sMnSl
+ | usaMina && dEste     && pSteve = sMnEs
+ | usaMina && dOeste    && pSteve = sMnOs
+ | usaMina && dNordeste && pSteve = sMnNe
+ | usaMina && dNoroeste && pSteve = sMnNo
+ | usaMina && dSudeste  && pSteve = sMnSe
+ | usaMina && dSudoeste && pSteve = sMnSo
+
+--Sprites do Steve com dinamite
+ | usaDinamite && (dNorte || dSudoeste || dOeste || dNoroeste) && pSteve = sDnOs
+ | usaDinamite && (dSul || dSudeste || dEste || dNordeste)     && pSteve = sDnEs
+
+--Sprites do Steve com jetpack
+ | usaJetpack && mNorte     && pSteve = sJpNt
+ | usaJetpack && mSul       && pSteve = sJpSl
+ | usaJetpack && mEste      && pSteve = sJpEs
+ | usaJetpack && mOeste     && pSteve = sJpOs
+ | usaJetpack && mNordeste  && pSteve = sJpNe
+ | usaJetpack && mNoroeste  && pSteve = sJpNo
+ | usaJetpack && mSudeste   && pSteve = sJpSe
+ | usaJetpack && mSudoeste  && pSteve = sJpSo
+
 --Sprites da Alex com bazuca
- | usaBazuca && dNorte && pAlex = aBzNt
- | usaBazuca && dSul && pAlex = aBzSl
- | usaBazuca && dEste && pAlex = aBzEs
- | usaBazuca && dOeste && pAlex = aBzOs
+ | usaBazuca && dNorte    && pAlex = aBzNt
+ | usaBazuca && dSul      && pAlex = aBzSl
+ | usaBazuca && dEste     && pAlex = aBzEs
+ | usaBazuca && dOeste    && pAlex = aBzOs
  | usaBazuca && dNordeste && pAlex = aBzNe
  | usaBazuca && dNoroeste && pAlex = aBzNo
- | usaBazuca && dSudeste && pAlex = aBzSe
+ | usaBazuca && dSudeste  && pAlex = aBzSe
  | usaBazuca && dSudoeste && pAlex = aBzSo
 
+--Sprites da Alex com mina
+ | usaMina && dNorte    && pAlex = aMnNt
+ | usaMina && dSul      && pAlex = aMnSl
+ | usaMina && dEste     && pAlex = aMnEs
+ | usaMina && dOeste    && pAlex = aMnOs
+ | usaMina && dNordeste && pAlex = aMnNe
+ | usaMina && dNoroeste && pAlex = aMnNo
+ | usaMina && dSudeste  && pAlex = aMnSe
+ | usaMina && dSudoeste && pAlex = aMnSo
+
+--Sprites da Alex com dinamite
+ | usaDinamite && (dNorte || dSudoeste || dOeste || dNoroeste) && pAlex = aDnOs
+ | usaDinamite && (dSul || dSudeste || dEste || dNordeste)     && pAlex = aDnEs
+
+--Sprites da Alex com jetpack
+ | usaJetpack && mNorte     && pAlex = aJpNt
+ | usaJetpack && mSul       && pAlex = aJpSl
+ | usaJetpack && mEste      && pAlex = aJpEs
+ | usaJetpack && mOeste     && pAlex = aJpOs
+ | usaJetpack && mNordeste  && pAlex = aJpNe
+ | usaJetpack && mNoroeste  && pAlex = aJpNo
+ | usaJetpack && mSudeste   && pAlex = aJpSe
+ | usaJetpack && mSudoeste  && pAlex = aJpSo
+
 --Sprites do Notch com bazuca
- | usaBazuca && dNorte && pNotch = nBzNt
- | usaBazuca && dSul && pNotch = nBzSl
- | usaBazuca && dEste && pNotch = nBzEs
- | usaBazuca && dOeste && pNotch = nBzOs
+ | usaBazuca && dNorte    && pNotch = nBzNt
+ | usaBazuca && dSul      && pNotch = nBzSl
+ | usaBazuca && dEste     && pNotch = nBzEs
+ | usaBazuca && dOeste    && pNotch = nBzOs
  | usaBazuca && dNordeste && pNotch = nBzNe
  | usaBazuca && dNoroeste && pNotch = nBzNo
- | usaBazuca && dSudeste && pNotch = nBzSe
+ | usaBazuca && dSudeste  && pNotch = nBzSe
  | usaBazuca && dSudoeste && pNotch = nBzSo
 
- -- Sprites do Herobrine com bazuca
- | usaBazuca && dNorte && pHerobrine = hBzNt
- | usaBazuca && dSul && pHerobrine = hBzSl
- | usaBazuca && dEste && pHerobrine = hBzEs
- | usaBazuca && dOeste && pHerobrine = hBzOs
+ --Sprites do Notch com mina
+ | usaMina && dNorte    && pNotch = nMnNt
+ | usaMina && dSul      && pNotch = nMnSl
+ | usaMina && dEste     && pNotch = nMnEs
+ | usaMina && dOeste    && pNotch = nMnOs
+ | usaMina && dNordeste && pNotch = nMnNe
+ | usaMina && dNoroeste && pNotch = nMnNo
+ | usaMina && dSudeste  && pNotch = nMnSe
+ | usaMina && dSudoeste && pNotch = nMnSo
+
+--Sprites do Notch com dinamite
+ | usaDinamite && (dNorte || dSudoeste || dOeste || dNoroeste) && pNotch = nDnOs
+ | usaDinamite && (dSul || dSudeste || dEste || dNordeste)     && pNotch = nDnEs 
+
+ --Sprites do Herobrine com bazuca
+ | usaBazuca && dNorte    && pHerobrine = hBzNt
+ | usaBazuca && dSul      && pHerobrine = hBzSl
+ | usaBazuca && dEste     && pHerobrine = hBzEs
+ | usaBazuca && dOeste    && pHerobrine = hBzOs
  | usaBazuca && dNordeste && pHerobrine = hBzNe
  | usaBazuca && dNoroeste && pHerobrine = hBzNo
- | usaBazuca && dSudeste && pHerobrine = hBzSe
+ | usaBazuca && dSudeste  && pHerobrine = hBzSe
  | usaBazuca && dSudoeste && pHerobrine = hBzSo
+
+--Sprites do Herobrine com mina
+ | usaMina && dNorte     && pHerobrine = hMnNt  
+ | usaMina && dSul       && pHerobrine = hMnSl
+ | usaMina && dEste      && pHerobrine = hMnEs
+ | usaMina && dOeste     && pHerobrine = hMnOs
+ | usaMina && dNordeste  && pHerobrine = hMnNe
+ | usaMina && dNoroeste  && pHerobrine = hMnNo
+ | usaMina && dSudeste   && pHerobrine = hMnSe
+ | usaMina && dSudoeste  && pHerobrine = hMnSo
+
+--Sprites do Herobrine com dinamite
+ | usaDinamite && (dNorte || dSudoeste || dOeste || dNoroeste) && pHerobrine = hDnOs
+ | usaDinamite && (dSul || dSudeste || dEste || dNordeste)     && pHerobrine = hDnEs 
 
  | morta                  = grave -- Sprite da minhoca morta
  | viva && pSteve         = steve -- Sprite do Steve
@@ -95,62 +183,129 @@ desenhaMinhoca e textP ea i j
  | viva && pHerobrine     = hb -- Sprite do Herobrine
  | otherwise = absolute blank -- Caso estejam fora do mapa não desenha nada
     where
-    Just steve = lookup "Steve" textP
-    Just alex  = lookup "Alex"  textP
-    Just notch = lookup "Notch" textP
-    Just hb    = lookup "Herobrine" textP
-    Just sBzNt = lookup "SBzNt" textP
-    Just sBzSl = lookup "SBzSl" textP
-    Just sBzEs = lookup "SBzEs" textP
-    Just sBzOs = lookup "SBzOs" textP
-    Just sBzNe = lookup "SBzNe" textP
-    Just sBzNo = lookup "SBzNo" textP
-    Just sBzSe = lookup "SBzSe" textP
-    Just sBzSo = lookup "SBzSo" textP
-    Just aBzNt = lookup "aBzNt" textP
-    Just aBzSl = lookup "aBzSl" textP
-    Just aBzEs = lookup "aBzEs" textP
-    Just aBzOs = lookup "aBzOs" textP
-    Just aBzNe = lookup "aBzNe" textP
-    Just aBzNo = lookup "aBzNo" textP
-    Just aBzSe = lookup "aBzSe" textP
-    Just aBzSo = lookup "aBzSo" textP
-    Just nBzNt = lookup "nBzNt" textP
-    Just nBzSl = lookup "nBzSl" textP
-    Just nBzEs = lookup "nBzEs" textP
-    Just nBzOs = lookup "nBzOs" textP
-    Just nBzNe = lookup "nBzNe" textP
-    Just nBzNo = lookup "nBzNo" textP
-    Just nBzSe = lookup "nBzSe" textP
-    Just nBzSo = lookup "nBzSo" textP
-    Just hBzNt  = lookup "hBzNt" textP
-    Just hBzSl  = lookup "hBzSl" textP
-    Just hBzEs  = lookup "hBzEs" textP
-    Just hBzOs  = lookup "hBzOs" textP
-    Just hBzNe  = lookup "hBzNe" textP
-    Just hBzNo  = lookup "hBzNo" textP
-    Just hBzSe  = lookup "hBzSe" textP
-    Just hBzSo  = lookup "hBzSo" textP
-    Just grave = lookup "Morto" textP
-    me         = minhocasEstado e
-    mea        = minhocasEstado ea
-    oe         = objetosEstado e
-    pSteve     = Just (i,j) == posSteve me
-    pAlex      = Just (i,j) == posAlex me
-    pNotch     = Just (i,j) == posNotch me
-    pHerobrine = Just (i,j) == posHerobrine me
-    usaBazuca  = elem (i,j) $ usouBazuca me mea
-    dNorte     = elem (i,j) $ olhaNorte oe
-    dSul       = elem (i,j) $ olhaSul oe
-    dEste      = elem (i,j) $ olhaEste oe
-    dOeste     = elem (i,j) $ olhaOeste oe
-    dNordeste  = elem (i,j) $ olhaNordeste oe
-    dNoroeste  = elem (i,j) $ olhaNoroeste oe
-    dSudeste   = elem (i,j) $ olhaSudeste oe
-    dSudoeste  = elem (i,j) $ olhaSudoeste oe
-    viva       = elem (i,j) $ minhocasVivas me
-    morta      = elem (i,j) $ minhocasMortas me
-
+    Just steve    = lookup "Steve" textP
+    Just alex     = lookup "Alex"  textP
+    Just notch    = lookup "Notch" textP
+    Just hb       = lookup "Herobrine" textP
+    Just sBzNt    = lookup "sBzNt" textP
+    Just sBzSl    = lookup "sBzSl" textP
+    Just sBzEs    = lookup "sBzEs" textP
+    Just sBzOs    = lookup "sBzOs" textP
+    Just sBzNe    = lookup "sBzNe" textP
+    Just sBzNo    = lookup "sBzNo" textP
+    Just sBzSe    = lookup "sBzSe" textP
+    Just sBzSo    = lookup "sBzSo" textP
+    Just sMnNt    = lookup "sMnNt" textP
+    Just sMnSl    = lookup "sMnSl" textP
+    Just sMnEs    = lookup "sMnEs" textP
+    Just sMnOs    = lookup "sMnOs" textP
+    Just sMnNe    = lookup "sMnNe" textP
+    Just sMnNo    = lookup "sMnNo" textP
+    Just sMnSe    = lookup "sMnSe" textP
+    Just sMnSo    = lookup "sMnSo" textP
+    Just sDnEs    = lookup "sDnEs" textP
+    Just sDnOs    = lookup "sDnOs" textP
+    Just sJpNt    = lookup "sJpNt" textP
+    Just sJpSl    = lookup "sJpSl" textP
+    Just sJpEs    = lookup "sJpEs" textP
+    Just sJpOs    = lookup "sJpOs" textP
+    Just sJpNe    = lookup "sJpNe" textP
+    Just sJpNo    = lookup "sJpNo" textP
+    Just sJpSe    = lookup "sJpSe" textP
+    Just sJpSo    = lookup "sJpSo" textP
+    Just aBzNt    = lookup "aBzNt" textP
+    Just aBzSl    = lookup "aBzSl" textP
+    Just aBzEs    = lookup "aBzEs" textP
+    Just aBzOs    = lookup "aBzOs" textP
+    Just aBzNe    = lookup "aBzNe" textP
+    Just aBzNo    = lookup "aBzNo" textP
+    Just aBzSe    = lookup "aBzSe" textP
+    Just aBzSo    = lookup "aBzSo" textP
+    Just aMnNt    = lookup "aMnNt" textP
+    Just aMnSl    = lookup "aMnSl" textP
+    Just aMnEs    = lookup "aMnEs" textP
+    Just aMnOs    = lookup "aMnOs" textP
+    Just aMnNe    = lookup "aMnNe" textP
+    Just aMnNo    = lookup "aMnNo" textP
+    Just aMnSe    = lookup "aMnSe" textP
+    Just aMnSo    = lookup "aMnSo" textP
+    Just aDnEs    = lookup "aDnEs" textP
+    Just aDnOs    = lookup "aDnOs" textP
+    Just aJpNt    = lookup "aJpNt" textP
+    Just aJpSl    = lookup "aJpSl" textP
+    Just aJpEs    = lookup "aJpEs" textP
+    Just aJpOs    = lookup "aJpOs" textP
+    Just aJpNe    = lookup "aJpNe" textP
+    Just aJpNo    = lookup "aJpNo" textP
+    Just aJpSe    = lookup "aJpSe" textP
+    Just aJpSo    = lookup "aJpSo" textP
+    Just nBzNt    = lookup "nBzNt" textP
+    Just nBzSl    = lookup "nBzSl" textP
+    Just nBzEs    = lookup "nBzEs" textP
+    Just nBzOs    = lookup "nBzOs" textP
+    Just nBzNe    = lookup "nBzNe" textP
+    Just nBzNo    = lookup "nBzNo" textP
+    Just nBzSe    = lookup "nBzSe" textP
+    Just nBzSo    = lookup "nBzSo" textP
+    Just nMnNt    = lookup "nMnNt" textP
+    Just nMnSl    = lookup "nMnSl" textP
+    Just nMnEs    = lookup "nMnEs" textP
+    Just nMnOs    = lookup "nMnOs" textP
+    Just nMnNe    = lookup "nMnNe" textP
+    Just nMnNo    = lookup "nMnNo" textP
+    Just nMnSe    = lookup "nMnSe" textP
+    Just nMnSo    = lookup "nMnSo" textP
+    Just nDnEs    = lookup "nDnEs" textP
+    Just nDnOs    = lookup "nDnOs" textP
+    Just hBzNt    = lookup "hBzNt" textP
+    Just hBzSl    = lookup "hBzSl" textP
+    Just hBzEs    = lookup "hBzEs" textP
+    Just hBzOs    = lookup "hBzOs" textP
+    Just hBzNe    = lookup "hBzNe" textP
+    Just hBzNo    = lookup "hBzNo" textP
+    Just hBzSe    = lookup "hBzSe" textP
+    Just hBzSo    = lookup "hBzSo" textP
+    Just hMnNt    = lookup "hMnNt" textP
+    Just hMnSl    = lookup "hMnSl" textP
+    Just hMnEs    = lookup "hMnEs" textP
+    Just hMnOs    = lookup "hMnOs" textP
+    Just hMnNe    = lookup "hMnNe" textP
+    Just hMnNo    = lookup "hMnNo" textP
+    Just hMnSe    = lookup "hMnSe" textP
+    Just hMnSo    = lookup "hMnSo" textP
+    Just hDnEs    = lookup "hDnEs" textP
+    Just hDnOs    = lookup "hDnOs" textP
+    Just grave    = lookup "Morto" textP
+    me            = minhocasEstado e
+    mea           = minhocasEstado ea
+    oe            = objetosEstado e
+    pSteve        = Just (i,j) == posSteve me
+    pAlex         = Just (i,j) == posAlex me
+    pNotch        = Just (i,j) == posNotch me
+    pHerobrine    = Just (i,j) == posHerobrine me
+    usaBazuca     = elem (i,j) $ usouBazuca me mea
+    usaJetpack    = elem (i,j) $ usouJetpack me mea
+    usaEscavadora = elem (i,j) $ usouEscavadora me mea
+    usaDinamite   = elem (i,j) $ usouDinamite me mea
+    usaMina       = elem (i,j) $ usouMina me mea
+    dNorte        = elem (i,j) $ olhaNorte oe me 
+    dSul          = elem (i,j) $ olhaSul oe me
+    dEste         = elem (i,j) $ olhaEste oe me 
+    dOeste        = elem (i,j) $ olhaOeste oe me 
+    dNordeste     = elem (i,j) $ olhaNordeste oe me 
+    dNoroeste     = elem (i,j) $ olhaNoroeste oe me 
+    dSudeste      = elem (i,j) $ olhaSudeste oe me
+    dSudoeste     = elem (i,j) $ olhaSudoeste oe me 
+    mNorte        = elem (i,j) $ moveNorte mea me
+    mSul          = elem (i,j) $ moveSul mea me
+    mEste         = elem (i,j) $ moveEste mea me
+    mOeste        = elem (i,j) $ moveOeste mea me
+    mNordeste     = elem (i,j) $ moveNordeste mea me
+    mNoroeste     = elem (i,j) $ moveNoroeste mea me
+    mSudeste      = elem (i,j) $ moveSudeste mea me
+    mSudoeste     = elem (i,j) $ moveSudoeste mea me
+    viva          = elem (i,j) $ minhocasVivas me
+    morta         = elem (i,j) $ minhocasMortas me
 
 minhocasVivas :: [Minhoca] -> [Posicao]
 minhocasVivas [] = []
@@ -182,7 +337,6 @@ posNotch m = let n = m !! 2
 posHerobrine :: [Minhoca] -> Maybe Posicao
 posHerobrine m = let h = m !! 3
                  in posicaoMinhoca h
-
 
 usouBazuca :: [Minhoca] -> [Minhoca] -> [Posicao]
 usouBazuca [] [] = []
@@ -224,77 +378,44 @@ usouMina (mi:mis) (mf:mfs) =
         Just pm = posicaoMinhoca mi
     in if mni /= mnf then pm : usouMina mis mfs else usouMina mis mfs
 
-olhaNorte :: [Objeto] -> [Posicao]
-olhaNorte [] = []
-olhaNorte (o:os)
- | eBarril o = olhaNorte os
- | otherwise = if dd == Norte then pa : olhaNorte os else olhaNorte os
-    where dd = direcaoDisparo o
-          pd = posicaoDisparo o
-          pa = posicaoAnterior pd dd
+olhaDir :: Direcao -> [Objeto] -> [Minhoca] -> [Posicao]
+olhaDir _ [] _ = []
+olhaDir d (o:os) m
+    | eBarril o = olhaDir d os m
+    | dd == d = pa : olhaDir d os m
+    | otherwise = olhaDir d os m
+  where 
+    dd = direcaoDisparo o
+    pd = posicaoDisparo o
+    pa = posicaoAnterior pd dd
 
-olhaSul :: [Objeto] -> [Posicao]
-olhaSul [] = []
-olhaSul (o:os)
- | eBarril o = olhaSul os
- | otherwise = if dd == Sul then pa : olhaSul os else olhaSul os
-    where dd = direcaoDisparo o
-          pd = posicaoDisparo o
-          pa = posicaoAnterior pd dd
+olhaNorte    = olhaDir Norte
+olhaSul      = olhaDir Sul
+olhaEste     = olhaDir Este
+olhaOeste    = olhaDir Oeste
+olhaNordeste = olhaDir Nordeste
+olhaNoroeste = olhaDir Noroeste
+olhaSudeste  = olhaDir Sudeste
+olhaSudoeste = olhaDir Sudoeste
 
-olhaEste :: [Objeto] -> [Posicao]
-olhaEste [] = []
-olhaEste (o:os)
- | eBarril o = olhaEste os
- | otherwise = if dd == Este then pa : olhaEste os else olhaEste os 
-    where dd = direcaoDisparo o
-          pd = posicaoDisparo o
-          pa = posicaoAnterior pd dd
+moveDir :: Direcao -> [Minhoca] -> [Minhoca] -> [Posicao]
+moveDir _ [] [] = [] 
+moveDir d (mi:mis) (mf:mfs)
+ | posicaoMinhoca mi == Nothing = moveDir d mis mfs
+ | pmf == posSupos = pmf : moveDir d mis mfs
+ | otherwise = moveDir d mis mfs 
+    where Just pmi = posicaoMinhoca mi
+          Just pmf = posicaoMinhoca mf
+          posSupos = movePosicao d pmi
 
-olhaOeste :: [Objeto] -> [Posicao]
-olhaOeste [] = []
-olhaOeste (o:os)
- | eBarril o = olhaOeste os
- | otherwise = if dd == Oeste then pa : olhaOeste os else olhaOeste os
-    where dd = direcaoDisparo o
-          pd = posicaoDisparo o
-          pa = posicaoAnterior pd dd
-
-olhaNordeste :: [Objeto] -> [Posicao]
-olhaNordeste [] = []
-olhaNordeste (o:os)
- | eBarril o = olhaNordeste os
- | otherwise = if dd == Nordeste then pa : olhaNordeste os else olhaNordeste os
-    where dd = direcaoDisparo o
-          pd = posicaoDisparo o
-          pa = posicaoAnterior pd dd
-
-olhaNoroeste :: [Objeto] -> [Posicao]
-olhaNoroeste [] = []
-olhaNoroeste (o:os)
- | eBarril o = olhaNoroeste os
- | otherwise = if dd == Noroeste then pa : olhaNoroeste os else olhaNoroeste os
-    where dd = direcaoDisparo o
-          pd = posicaoDisparo o
-          pa = posicaoAnterior pd dd
-
-olhaSudeste :: [Objeto] -> [Posicao]
-olhaSudeste [] = []
-olhaSudeste (o:os)
- | eBarril o = olhaSudeste os
- | otherwise = if dd == Sudeste then pa : olhaSudeste os else olhaSudeste os
-    where dd = direcaoDisparo o
-          pd = posicaoDisparo o
-          pa = posicaoAnterior pd dd
-
-olhaSudoeste :: [Objeto] -> [Posicao]
-olhaSudoeste [] = []
-olhaSudoeste (o:os)
- | eBarril o = olhaSudoeste os
- | otherwise = if dd == Sudoeste then pa : olhaSudoeste os else olhaSudoeste os
-    where dd = direcaoDisparo o
-          pd = posicaoDisparo o
-          pa = posicaoAnterior pd dd
+moveNorte    = moveDir Norte
+moveSul      = moveDir Sul
+moveEste     = moveDir Este
+moveOeste    = moveDir Oeste
+moveNordeste = moveDir Nordeste
+moveNoroeste = moveDir Noroeste
+moveSudeste  = moveDir Sudeste
+moveSudoeste = moveDir Sudoeste
 
 desenhaObjeto :: Estado -> Estado -> TexturasO -> Int -> Int -> Frame
 desenhaObjeto e ea textO i j
@@ -350,7 +471,7 @@ nomeDoObjeto o = if eBarril o then "Barril" else case tipoDisparo o of
                                                       Escavadora -> "Escavadora"
                                                       Bazuca     -> "Bazuca" 
                                                       Mina       -> "Mina" 
-                                                      
+
 explosaoTerra :: Posicao -> Estado -> Estado -> Bool
 explosaoTerra p e ea = if pf == pi then True else False
     where mapaEAnterior = mapaEstado ea
