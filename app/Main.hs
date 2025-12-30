@@ -73,6 +73,8 @@ main = do
   Just sJpNo     <- loadJuicy "assets/sJpNo.png"
   Just sJpSe     <- loadJuicy "assets/sJpSe.png"
   Just sJpSo     <- loadJuicy "assets/sJpSo.png"
+  Just sEsEs     <- loadJuicy "assets/sEsEs.png"
+  Just sEsOs     <- loadJuicy "assets/sEsOs.png"
 
   Just alex      <- loadJuicy "assets/Alex.png"
   Just aBzNt     <- loadJuicy "assets/aBzNt.png"
@@ -101,6 +103,8 @@ main = do
   Just aJpNo     <- loadJuicy "assets/aJpNo.png"
   Just aJpSe     <- loadJuicy "assets/aJpSe.png"
   Just aJpSo     <- loadJuicy "assets/aJpSo.png"
+  Just aEsEs     <- loadJuicy "assets/aEsEs.png"
+  Just aEsOs     <- loadJuicy "assets/aEsOs.png"
 
   Just notch     <- loadJuicy "assets/Notch.png"
   Just nBzNt     <- loadJuicy "assets/nBzNt.png"
@@ -121,6 +125,16 @@ main = do
   Just nMnSo     <- loadJuicy "assets/nMnSo.png"
   Just nDnEs     <- loadJuicy "assets/nDnEs.png"
   Just nDnOs     <- loadJuicy "assets/nDnOs.png"
+  Just nJpNt     <- loadJuicy "assets/nJpNt.png"
+  Just nJpSl     <- loadJuicy "assets/nJpSl.png"
+  Just nJpEs     <- loadJuicy "assets/nJpEs.png"
+  Just nJpOs     <- loadJuicy "assets/nJpOs.png"
+  Just nJpNe     <- loadJuicy "assets/nJpNe.png"
+  Just nJpNo     <- loadJuicy "assets/nJpNo.png"
+  Just nJpSe     <- loadJuicy "assets/nJpSe.png"
+  Just nJpSo     <- loadJuicy "assets/nJpSo.png"
+  Just nEsEs     <- loadJuicy "assets/nEsEs.png"
+  Just nEsOs     <- loadJuicy "assets/nEsOs.png"
   
   Just hrobrine  <- loadJuicy "assets/Herobrine.png"
   Just hBzNt     <- loadJuicy "assets/hBzNt.png"
@@ -141,6 +155,16 @@ main = do
   Just hMnSo     <- loadJuicy "assets/hMnSo.png"
   Just hDnEs     <- loadJuicy "assets/hDnEs.png"
   Just hDnOs     <- loadJuicy "assets/hDnOs.png"
+  Just hJpNt     <- loadJuicy "assets/hJpNt.png"
+  Just hJpSl     <- loadJuicy "assets/hJpSl.png"
+  Just hJpEs     <- loadJuicy "assets/hJpEs.png"
+  Just hJpOs     <- loadJuicy "assets/hJpOs.png"
+  Just hJpNe     <- loadJuicy "assets/hJpNe.png"
+  Just hJpNo     <- loadJuicy "assets/hJpNo.png"
+  Just hJpSe     <- loadJuicy "assets/hJpSe.png"
+  Just hJpSo     <- loadJuicy "assets/hJpSo.png"
+  Just hEsEs     <- loadJuicy "assets/hEsEs.png"
+  Just hEsOs     <- loadJuicy "assets/hEsOs.png"
 
 -- Sprites em Frame
   let fAgua     = Stretch Nothing agua
@@ -189,6 +213,8 @@ main = do
       fsJpNo    = Stretch Nothing sJpNo
       fsJpSe    = Stretch Nothing sJpSe
       fsJpSo    = Stretch Nothing sJpSo
+      fsEsEs    = Stretch Nothing sEsEs
+      fsEsOs    = Stretch Nothing sEsOs
 
       fAlex     = Stretch Nothing alex
       faBzNt    = Stretch Nothing aBzNt
@@ -217,6 +243,8 @@ main = do
       faJpNo    = Stretch Nothing aJpNo
       faJpSe    = Stretch Nothing aJpSe
       faJpSo    = Stretch Nothing aJpSo
+      faEsEs    = Stretch Nothing aEsEs
+      faEsOs    = Stretch Nothing aEsOs
 
       fNotch    = Stretch Nothing notch
       fnBzNt    = Stretch Nothing nBzNt
@@ -237,6 +265,16 @@ main = do
       fnMnSo    = Stretch Nothing nMnSo
       fnDnEs    = Stretch Nothing nDnEs
       fnDnOs    = Stretch Nothing nDnOs
+      fnJpNt    = Stretch Nothing nJpNt
+      fnJpSl    = Stretch Nothing nJpSl
+      fnJpEs    = Stretch Nothing nJpEs
+      fnJpOs    = Stretch Nothing nJpOs
+      fnJpNe    = Stretch Nothing nJpNe
+      fnJpNo    = Stretch Nothing nJpNo
+      fnJpSe    = Stretch Nothing nJpSe
+      fnJpSo    = Stretch Nothing nJpSo
+      fnEsEs    = Stretch Nothing nEsEs
+      fnEsOs    = Stretch Nothing nEsOs
 
       fHrobrine = Stretch Nothing hrobrine
       fhBzNt    = Stretch Nothing hBzNt
@@ -257,6 +295,16 @@ main = do
       fhMnSo    = Stretch Nothing hMnSo
       fhDnEs    = Stretch Nothing hDnEs
       fhDnOs    = Stretch Nothing hDnOs
+      fhJpNt    = Stretch Nothing hJpNt
+      fhJpSl    = Stretch Nothing hJpSl
+      fhJpEs    = Stretch Nothing hJpEs
+      fhJpOs    = Stretch Nothing hJpOs
+      fhJpNe    = Stretch Nothing hJpNe
+      fhJpNo    = Stretch Nothing hJpNo
+      fhJpSe    = Stretch Nothing hJpSe
+      fhJpSo    = Stretch Nothing hJpSo
+      fhEsEs    = Stretch Nothing hEsEs
+      fhEsOs    = Stretch Nothing hEsOs
       
       fMenuPlay = Stretch Nothing menuPlay
       fMenuTutorial = Stretch Nothing menuTutorial
@@ -298,6 +346,8 @@ main = do
                                   ,("sJpNo", fsJpNo)
                                   ,("sJpSe", fsJpSe)
                                   ,("sJpSo", fsJpSo)
+                                  ,("sEsEs", fsEsEs)
+                                  ,("sEsOs", fsEsOs)
                                   ,("Alex",fAlex)
                                   ,("aBzNt",faBzNt)
                                   ,("aBzSl",faBzSl)
@@ -325,6 +375,8 @@ main = do
                                   ,("aJpNo", faJpNo)
                                   ,("aJpSe", faJpSe)
                                   ,("aJpSo", faJpSo)
+                                  ,("aEsEs", faEsEs)
+                                  ,("aEsOs", faEsOs)
                                   ,("Notch",fNotch)
                                   ,("nMnNt", fnMnNt)
                                   ,("nMnSl", fnMnSl)
@@ -344,6 +396,16 @@ main = do
                                   ,("nBzSo",fnBzSo)
                                   ,("nDnEs",fnDnEs)
                                   ,("nDnOs",fnDnOs)
+                                  ,("nJpNt", fnJpNt)
+                                  ,("nJpSl", fnJpSl)
+                                  ,("nJpEs", fnJpEs)
+                                  ,("nJpOs", fnJpOs)
+                                  ,("nJpNe", fnJpNe)
+                                  ,("nJpNo", fnJpNo)
+                                  ,("nJpSe", fnJpSe)
+                                  ,("nJpSo", fnJpSo)
+                                  ,("nEsEs", fnEsEs)
+                                  ,("nEsOs", fnEsOs)
                                   ,("Herobrine",fHrobrine)
                                   ,("hBzNt",fhBzNt)
                                   ,("hBzSl",fhBzSl)
@@ -360,8 +422,19 @@ main = do
                                   ,("hMnNe", fhMnNe)
                                   ,("hMnNo", fhMnNo)
                                   ,("hMnSe", fhMnSe)
+                                  ,("hMnSo", fhMnSo)
                                   ,("hDnEs", fhDnEs)
                                   ,("hDnOs", fhDnOs)
+                                  ,("hJpNt", fhJpNt)
+                                  ,("hJpSl", fhJpSl)
+                                  ,("hJpEs", fhJpEs)
+                                  ,("hJpOs", fhJpOs)
+                                  ,("hJpNe", fhJpNe)
+                                  ,("hJpNo", fhJpNo)
+                                  ,("hJpSe", fhJpSe)
+                                  ,("hJpSo", fhJpSo)
+                                  ,("hEsEs", fhEsEs)
+                                  ,("hEsOs", fhEsOs)
                                   ,("Morto",fGrave)]
 
                  , objetos = [ ("Bazuca",fBazuca)

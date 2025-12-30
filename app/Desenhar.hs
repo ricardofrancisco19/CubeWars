@@ -94,6 +94,10 @@ desenhaMinhoca e textP ea ta i j
  | usaJetpack && mSudeste   && pSteve = sJpSe
  | usaJetpack && mSudoeste  && pSteve = sJpSo
 
+--Sprites do Steve com escavadora
+ | usaEscavadora && (mSul || mSudeste || mEste || mNordeste)      && pSteve = sEsEs
+ | usaEscavadora && (mNorte || mSudoeste || mOeste || mNoroeste)  && pSteve = sEsOs
+
 --Sprites da Alex com bazuca
  | usaBazuca && dNorte    && pAlex = aBzNt
  | usaBazuca && dSul      && pAlex = aBzSl
@@ -128,6 +132,10 @@ desenhaMinhoca e textP ea ta i j
  | usaJetpack && mSudeste   && pAlex = aJpSe
  | usaJetpack && mSudoeste  && pAlex = aJpSo
 
+--Sprites da Alex com escavadora
+ | usaEscavadora && (mSul || mSudeste || mEste || mNordeste)      && pAlex = aEsEs
+ | usaEscavadora && (mNorte || mSudoeste || mOeste || mNoroeste)  && pAlex = aEsOs
+
 --Sprites do Notch com bazuca
  | usaBazuca && dNorte    && pNotch = nBzNt
  | usaBazuca && dSul      && pNotch = nBzSl
@@ -150,7 +158,21 @@ desenhaMinhoca e textP ea ta i j
 
 --Sprites do Notch com dinamite
  | usaDinamite && (dNorte || dSudoeste || dOeste || dNoroeste) && pNotch = nDnOs
- | usaDinamite && (dSul || dSudeste || dEste || dNordeste)     && pNotch = nDnEs 
+ | usaDinamite && (dSul || dSudeste || dEste || dNordeste)     && pNotch = nDnEs
+
+--Sprites do Notch com jetpack
+ | usaJetpack && mNorte     && pNotch = nJpNt
+ | usaJetpack && mSul       && pNotch = nJpSl
+ | usaJetpack && mEste      && pNotch = nJpEs
+ | usaJetpack && mOeste     && pNotch = nJpOs
+ | usaJetpack && mNordeste  && pNotch = nJpNe
+ | usaJetpack && mNoroeste  && pNotch = nJpNo
+ | usaJetpack && mSudeste   && pNotch = nJpSe
+ | usaJetpack && mSudoeste  && pNotch = nJpSo
+
+--Sprites do Notch com escavadora
+ | usaEscavadora && (mSul || mSudeste || mEste || mNordeste)      && pNotch = nEsEs
+ | usaEscavadora && (mNorte || mSudoeste || mOeste || mNoroeste)  && pNotch = nEsOs
 
  --Sprites do Herobrine com bazuca
  | usaBazuca && dNorte    && pHerobrine = hBzNt
@@ -175,6 +197,20 @@ desenhaMinhoca e textP ea ta i j
 --Sprites do Herobrine com dinamite
  | usaDinamite && (dNorte || dSudoeste || dOeste || dNoroeste) && pHerobrine = hDnOs
  | usaDinamite && (dSul || dSudeste || dEste || dNordeste)     && pHerobrine = hDnEs 
+
+--Sprites do Herobrine com jetpack
+ | usaJetpack && mNorte    && pHerobrine = hJpNt
+ | usaJetpack && mSul      && pHerobrine = hJpSl
+ | usaJetpack && mEste     && pHerobrine = hJpEs
+ | usaJetpack && mOeste    && pHerobrine = hJpOs
+ | usaJetpack && mNordeste && pHerobrine = hJpNe
+ | usaJetpack && mNoroeste && pHerobrine = hJpNo
+ | usaJetpack && mSudeste  && pHerobrine = hJpSe
+ | usaJetpack && mSudoeste && pHerobrine = hJpSo
+
+--Sprites do Herobrine com escavadora
+ | usaEscavadora && (mSul || mSudeste || mEste || mNordeste)      && pHerobrine = hEsEs
+ | usaEscavadora && (mNorte || mSudoeste || mOeste || mNoroeste)  && pHerobrine = hEsOs
 
  | morta                  = grave -- Sprite da minhoca morta
  | viva && pSteve         = steve -- Sprite do Steve
@@ -213,6 +249,8 @@ desenhaMinhoca e textP ea ta i j
     Just sJpNo    = lookup "sJpNo" textP
     Just sJpSe    = lookup "sJpSe" textP
     Just sJpSo    = lookup "sJpSo" textP
+    Just sEsEs    = lookup "sEsEs" textP
+    Just sEsOs    = lookup "sEsOs" textP
     Just aBzNt    = lookup "aBzNt" textP
     Just aBzSl    = lookup "aBzSl" textP
     Just aBzEs    = lookup "aBzEs" textP
@@ -239,6 +277,8 @@ desenhaMinhoca e textP ea ta i j
     Just aJpNo    = lookup "aJpNo" textP
     Just aJpSe    = lookup "aJpSe" textP
     Just aJpSo    = lookup "aJpSo" textP
+    Just aEsEs    = lookup "aEsEs" textP
+    Just aEsOs    = lookup "aEsOs" textP
     Just nBzNt    = lookup "nBzNt" textP
     Just nBzSl    = lookup "nBzSl" textP
     Just nBzEs    = lookup "nBzEs" textP
@@ -257,6 +297,16 @@ desenhaMinhoca e textP ea ta i j
     Just nMnSo    = lookup "nMnSo" textP
     Just nDnEs    = lookup "nDnEs" textP
     Just nDnOs    = lookup "nDnOs" textP
+    Just nJpNt    = lookup "nJpNt" textP
+    Just nJpSl    = lookup "nJpSl" textP
+    Just nJpEs    = lookup "nJpEs" textP
+    Just nJpOs    = lookup "nJpOs" textP
+    Just nJpNe    = lookup "nJpNe" textP
+    Just nJpNo    = lookup "nJpNo" textP
+    Just nJpSe    = lookup "nJpSe" textP
+    Just nJpSo    = lookup "nJpSo" textP
+    Just nEsEs    = lookup "nEsEs" textP
+    Just nEsOs    = lookup "nEsOs" textP
     Just hBzNt    = lookup "hBzNt" textP
     Just hBzSl    = lookup "hBzSl" textP
     Just hBzEs    = lookup "hBzEs" textP
@@ -275,6 +325,16 @@ desenhaMinhoca e textP ea ta i j
     Just hMnSo    = lookup "hMnSo" textP
     Just hDnEs    = lookup "hDnEs" textP
     Just hDnOs    = lookup "hDnOs" textP
+    Just hJpNt    = lookup "hJpNt" textP
+    Just hJpSl    = lookup "hJpSl" textP
+    Just hJpEs    = lookup "hJpEs" textP
+    Just hJpOs    = lookup "hJpOs" textP
+    Just hJpNe    = lookup "hJpNe" textP
+    Just hJpNo    = lookup "hJpNo" textP
+    Just hJpSe    = lookup "hJpSe" textP
+    Just hJpSo    = lookup "hJpSo" textP
+    Just hEsEs    = lookup "hEsEs" textP
+    Just hEsOs    = lookup "hEsOs" textP
     Just grave    = lookup "Morto" textP
     me            = minhocasEstado e
     mea           = minhocasEstado ea
@@ -296,14 +356,14 @@ desenhaMinhoca e textP ea ta i j
     dNoroeste     = elem (i,j) $ olhaNoroeste oe me 
     dSudeste      = elem (i,j) $ olhaSudeste oe me
     dSudoeste     = elem (i,j) $ olhaSudoeste oe me 
-    mNorte        = elem (i,j) $ moveNorte mea me
-    mSul          = elem (i,j) $ moveSul mea me
-    mEste         = elem (i,j) $ moveEste mea me
-    mOeste        = elem (i,j) $ moveOeste mea me
-    mNordeste     = elem (i,j) $ moveNordeste mea me
-    mNoroeste     = elem (i,j) $ moveNoroeste mea me
-    mSudeste      = elem (i,j) $ moveSudeste mea me
-    mSudoeste     = elem (i,j) $ moveSudoeste mea me
+    mNorte        = elem (i,j) $ moveJENorte mea me
+    mSul          = elem (i,j) $ moveJESul mea me
+    mEste         = elem (i,j) $ moveJEEste mea me
+    mOeste        = elem (i,j) $ moveJEOeste mea me
+    mNordeste     = elem (i,j) $ moveJENordeste mea me
+    mNoroeste     = elem (i,j) $ moveJENoroeste mea me
+    mSudeste      = elem (i,j) $ moveJESudeste mea me
+    mSudoeste     = elem (i,j) $ moveJESudoeste mea me
     viva          = elem (i,j) $ minhocasVivas me
     morta         = elem (i,j) $ minhocasMortas me
 
@@ -381,13 +441,22 @@ usouMina (mi:mis) (mf:mfs) =
 olhaDir :: Direcao -> [Objeto] -> [Minhoca] -> [Posicao]
 olhaDir _ [] _ = []
 olhaDir d (o:os) m
-    | eBarril o = olhaDir d os m
-    | dd == d = pa : olhaDir d os m
+    | eBarril o = resto
+    | dd == d && md == 0 = if posSteve m == Nothing then resto else st : resto
+    | dd == d && md == 1 = if posAlex m == Nothing then resto else ax : resto
+    | dd == d && md == 2 = if posNotch m == Nothing then resto else nt : resto
+    | dd == d && md == 3 = if posHerobrine m == Nothing then resto else hb : resto
     | otherwise = olhaDir d os m
   where 
+    resto = olhaDir d os m
     dd = direcaoDisparo o
     pd = posicaoDisparo o
     pa = posicaoAnterior pd dd
+    md = donoDisparo o
+    Just st = posSteve m
+    Just ax = posAlex m
+    Just nt = posNotch m
+    Just hb = posHerobrine m
 
 olhaNorte    = olhaDir Norte
 olhaSul      = olhaDir Sul
@@ -398,24 +467,24 @@ olhaNoroeste = olhaDir Noroeste
 olhaSudeste  = olhaDir Sudeste
 olhaSudoeste = olhaDir Sudoeste
 
-moveDir :: Direcao -> [Minhoca] -> [Minhoca] -> [Posicao]
-moveDir _ [] [] = [] 
-moveDir d (mi:mis) (mf:mfs)
- | posicaoMinhoca mi == Nothing = moveDir d mis mfs
- | pmf == posSupos = pmf : moveDir d mis mfs
- | otherwise = moveDir d mis mfs 
+moveJEDir :: Direcao -> [Minhoca] -> [Minhoca] -> [Posicao]
+moveJEDir _ [] [] = [] 
+moveJEDir d (mi:mis) (mf:mfs)
+ | posicaoMinhoca mi == Nothing = moveJEDir d mis mfs
+ | pmf == posSupos = pmf : moveJEDir d mis mfs
+ | otherwise = moveJEDir d mis mfs 
     where Just pmi = posicaoMinhoca mi
           Just pmf = posicaoMinhoca mf
           posSupos = movePosicao d pmi
 
-moveNorte    = moveDir Norte
-moveSul      = moveDir Sul
-moveEste     = moveDir Este
-moveOeste    = moveDir Oeste
-moveNordeste = moveDir Nordeste
-moveNoroeste = moveDir Noroeste
-moveSudeste  = moveDir Sudeste
-moveSudoeste = moveDir Sudoeste
+moveJENorte    = moveJEDir Norte
+moveJESul      = moveJEDir Sul
+moveJEEste     = moveJEDir Este
+moveJEOeste    = moveJEDir Oeste
+moveJENordeste = moveJEDir Nordeste
+moveJENoroeste = moveJEDir Noroeste
+moveJESudeste  = moveJEDir Sudeste
+moveJESudoeste = moveJEDir Sudoeste
 
 desenhaObjeto :: Estado -> Estado -> TexturasO -> Int -> Int -> Frame
 desenhaObjeto e ea textO i j
