@@ -42,9 +42,9 @@ main = do
   Just soDina    <- loadJuicy "assets/SoDinamite.png"
   Just seDina    <- loadJuicy "assets/SeDinamite.png" 
   Just grave     <- loadJuicy "assets/Grave.png"
-  Just menuPlay  <- loadJuicy "assets/menuPlay.png"
-  Just menuTutorial <- loadJuicy "assets/menuTutorial.png"
-  Just menuExit  <- loadJuicy "assets/menuExit.png"
+  Just menuPlay  <- loadJuicy "assets/MenuPlay.png"
+  Just menuTutorial <- loadJuicy "assets/MenuTutorial.png"
+  Just menuExit  <- loadJuicy "assets/MenuExit.png"
 
   Just steve     <- loadJuicy "assets/Steve.png"
   Just sBzNt     <- loadJuicy "assets/sBzNt.png"
