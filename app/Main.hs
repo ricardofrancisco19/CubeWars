@@ -22,20 +22,6 @@ fr = 2
 -- | Função principal que invoca o Gloss para correr o jogo.
 main :: IO ()
 main = do
-  terra         <- loadBMP "Terra.bmp"
-  agua          <- loadBMP "Agua.bmp"
-  pedra         <- loadBMP "pedra.bmp"
-  ar            <- loadBMP "ceu.bmp"
-  Just minhoca  <- loadJuicy "SteveMine.png"
-  Just bazuca   <- loadJuicy "Bazuca.png"
-  Just mina     <- loadJuicy "Mina.png"
-  Just dinamite <- loadJuicy "Dinamite.png"
-  Just barril <- loadJuicy "Barril.png"
-  Just menuPlay <- loadJuicy "menuPlay.png"
-  Just menuTutorial <- loadJuicy "menuTutorial.png"
-  Just menuExit <- loadJuicy "menuExit.png"
-  Just grave    <- loadJuicy "Grave.png"
-  Just sBz      <- loadJuicy "SteveBazuca.png"
 
 -- Sprites em Picture
   terra             <- loadBMP "assets/Terra.bmp"
