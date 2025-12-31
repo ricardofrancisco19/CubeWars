@@ -85,8 +85,7 @@ minViva i (m:ms) = case vidaMinhoca m of
 -- | Função que determina uma jogada de movimento para a minhoca escolhida
 -- 
 -- O movimento da minhoca depende da sua posição atual no mapa:
--- Se a minhoca não tiver posição, move-se para Norte
--- Caso contrário, tenta deslocar-se para o lado mais próximo do centro do mapa,ajustando o movimento se existirem obstáculos
+-- A minhoca determina o canto do mapa que está mais perto de si para se mover nesse direção, caso não encontre obstáculos no caminho anda simplesmente nessa direçao, caso contrário move-se para cima nessa direção
 moveTatica :: NumMinhoca -> Estado -> Jogada
 moveTatica n e
  | posicaoMinhoca m == Nothing = Move Norte

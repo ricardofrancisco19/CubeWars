@@ -23,6 +23,7 @@ desenha w = case tela w of
              TutorialM -> desenhaTutorial (stats w) 
              Jogo      -> if validaEstado (estado w) then desenhaEstado (terrenos w) (personagens w) (minSelect w) (arma w) (objetos w) (stats w) (estado w) (estadoA w) else (absolute blank)
 
+-- | Função que desenha o jogo (mapa, objetos e personagens) e as stats dos personagens 
 desenhaEstado :: TexturasT -> TexturasP -> NumMinhoca -> Maybe TipoArma -> TexturasO -> TexturasM -> Estado -> Estado -> Frame
 desenhaEstado textT textP nm ta textO textM e ea = Frames [jogo,stats]
             where
@@ -35,11 +36,13 @@ desenhaEstado textT textP nm ta textO textM e ea = Frames [jogo,stats]
             jogo        = Zoom 1 0.75 alignTop $ Frames [terrenos,personagens,objetos]
             stats       = Zoom 1 0.25 alignBottom $ (grid 4 1 (desenhaStats textM (minhocasEstado e) nm ta)) 
 
+-- | Função que desenha um mapa dado no Gloss 
 desenhaMapa :: Estado -> TexturasT -> Int -> Int -> Frame
 desenhaMapa e textT i j = t'
             where Just t = encontraPosicaoMatriz (i,j) (mapaEstado e)
                   Just t' = lookup t textT
 
+-- | Função responsável por desenhar os personagens e as suas animações (consoante o disparo, movimento e vida) no Gloss
 desenhaMinhoca :: Estado -> TexturasP -> Estado -> Maybe TipoArma -> Int -> Int -> Frame 
 desenhaMinhoca e textP ea ta i j
 
@@ -202,6 +205,8 @@ desenhaMinhoca e textP ea ta i j
  | viva && pNotch         = notch -- Sprite do Notch
  | viva && pHerobrine     = hb -- Sprite do Herobrine
  | otherwise = absolute blank -- Caso estejam fora do mapa não desenha nada
+
+ -- Chamamento das imagens nas texturas na __Main__ para poderem ser usadas na função
     where
     Just steve    = lookup "Steve" textP
     Just alex     = lookup "Alex"  textP
@@ -351,6 +356,7 @@ desenhaMinhoca e textP ea ta i j
     viva          = elem (i,j) $ minhocasVivas me
     morta         = elem (i,j) $ minhocasMortas me
 
+-- | Função que devolve a posição das minhocas vivas
 minhocasVivas :: [Minhoca] -> [Posicao]
 minhocasVivas [] = []
 minhocasVivas (m:ms) = case vidaMinhoca m of
@@ -358,6 +364,7 @@ minhocasVivas (m:ms) = case vidaMinhoca m of
     Viva _ -> pm : minhocasVivas ms
         where Just pm = posicaoMinhoca m
 
+-- | Função que devolve a posição das minhocas mortas
 minhocasMortas :: [Minhoca] -> [Posicao]
 minhocasMortas [] = []
 minhocasMortas (m:ms) = if posicaoMinhoca m == Nothing then minhocasMortas ms else case vidaMinhoca m of
@@ -365,23 +372,27 @@ minhocasMortas (m:ms) = if posicaoMinhoca m == Nothing then minhocasMortas ms el
                                                                                     Viva _ -> minhocasMortas ms
                     where Just pm = posicaoMinhoca m
 
+-- | Função que devolve a posição da minhoca de índice 0 (Steve)
 posSteve :: [Minhoca] -> Maybe Posicao
 posSteve m = let s = m !! 0
              in posicaoMinhoca s
-            
+
+-- | Função que devolve a posição da minhoca de índice 1 (Alex)            
 posAlex :: [Minhoca] -> Maybe Posicao
 posAlex m = let a = m !! 1
             in posicaoMinhoca a
 
-
+-- | Função que devolve a posição da minhoca de índice 2 (Notch)
 posNotch :: [Minhoca] -> Maybe Posicao
 posNotch m = let n = m !! 2
              in posicaoMinhoca n
 
+-- | Função que devolve a posição da minhoca de índice 3 (Herobrine)
 posHerobrine :: [Minhoca] -> Maybe Posicao
 posHerobrine m = let h = m !! 3
                  in posicaoMinhoca h
 
+-- | Função que devolve a posição das minhocas que usaram a Bazuca
 usouBazuca :: [Minhoca] -> [Minhoca] -> [Posicao]
 usouBazuca [] [] = []
 usouBazuca (mi:mis) (mf:mfs) = 
@@ -390,6 +401,7 @@ usouBazuca (mi:mis) (mf:mfs) =
         Just pm = posicaoMinhoca mi
     in if bzi /= bzf then pm : usouBazuca mis mfs else usouBazuca mis mfs
 
+-- | Função que devolve a posição das minhocas que usaram o Jetpack
 usouJetpack :: [Minhoca] -> [Minhoca] -> [Posicao]
 usouJetpack [] [] = []
 usouJetpack (mi:mis) (mf:mfs) = if jpi /= jpf then if posicaoMinhoca mf == Nothing then usouJetpack mis mfs else pm : usouJetpack mis mfs else usouJetpack mis mfs
@@ -397,6 +409,7 @@ usouJetpack (mi:mis) (mf:mfs) = if jpi /= jpf then if posicaoMinhoca mf == Nothi
           jpf = jetpackMinhoca mf
           Just pm = posicaoMinhoca mi
 
+-- | Função que devolve a posição das minhocas que usaram a Escavadora
 usouEscavadora :: [Minhoca] -> [Minhoca] -> [Posicao]
 usouEscavadora [] [] = []
 usouEscavadora (mi:mis) (mf:mfs) = if esi /= esf then if posicaoMinhoca mf == Nothing then usouEscavadora mis mfs else pm : usouEscavadora mis mfs else usouEscavadora mis mfs
@@ -404,6 +417,7 @@ usouEscavadora (mi:mis) (mf:mfs) = if esi /= esf then if posicaoMinhoca mf == No
           esf = escavadoraMinhoca mf
           Just pm = posicaoMinhoca mi
 
+-- | Função que devolve a posição das minhocas que usaram a Dinamite
 usouDinamite :: [Minhoca] -> [Minhoca] -> [Posicao]
 usouDinamite [] [] = []
 usouDinamite (mi:mis) (mf:mfs) =
@@ -412,6 +426,7 @@ usouDinamite (mi:mis) (mf:mfs) =
         Just pm = posicaoMinhoca mi
     in if dmi /= dmf then pm : usouDinamite mis mfs else usouDinamite mis mfs
 
+-- | Função que devolve a posição das minhocas que usaram a Mina
 usouMina :: [Minhoca] -> [Minhoca] -> [Posicao]
 usouMina [] [] = []
 usouMina (mi:mis) (mf:mfs) =
@@ -420,6 +435,7 @@ usouMina (mi:mis) (mf:mfs) =
         Just pm = posicaoMinhoca mi
     in if mni /= mnf then pm : usouMina mis mfs else usouMina mis mfs
 
+-- | Função generalizada que devolve a posição dass minhocas que dispararam numa direção dada
 olhaDir :: Direcao -> [Objeto] -> [Minhoca] -> [Posicao]
 olhaDir _ [] _ = []
 olhaDir d (o:os) m
@@ -440,6 +456,7 @@ olhaDir d (o:os) m
     Just nt = posNotch m
     Just hb = posHerobrine m
 
+-- Direções específicas
 olhaNorte    = olhaDir Norte
 olhaSul      = olhaDir Sul
 olhaEste     = olhaDir Este
@@ -449,6 +466,7 @@ olhaNoroeste = olhaDir Noroeste
 olhaSudeste  = olhaDir Sudeste
 olhaSudoeste = olhaDir Sudoeste
 
+-- | Função generalizada que devolve a posição dass minhocas que se moveram numa direção dada
 moveJEDir :: Direcao -> [Minhoca] -> [Minhoca] -> [Posicao]
 moveJEDir _ [] [] = [] 
 moveJEDir d (mi:mis) (mf:mfs)
@@ -459,6 +477,7 @@ moveJEDir d (mi:mis) (mf:mfs)
           Just pmf = posicaoMinhoca mf
           posSupos = movePosicao d pmi
 
+-- Direções específicas
 moveJENorte    = moveJEDir Norte
 moveJESul      = moveJEDir Sul
 moveJEEste     = moveJEDir Este
@@ -468,9 +487,12 @@ moveJENoroeste = moveJEDir Noroeste
 moveJESudeste  = moveJEDir Sudeste
 moveJESudoeste = moveJEDir Sudoeste
 
+-- | Função responsável por desenhar os objetos num estado do Gloss
 desenhaObjeto :: Estado -> Estado -> TexturasO -> Int -> Int -> Frame
 desenhaObjeto e ea textO i j
- | haObj == Nothing = if not (explosaoTerra (i,j) e ea) || elem (i,j) (explosaoMinhoca (minhocasEstado ea) (minhocasEstado e)) then dano else absolute blank
+ | haObj == Nothing = if not (explosaoTerra (i,j) e ea) || elem (i,j) (explosaoMinhoca (minhocasEstado ea) (minhocasEstado e)) then dano else absolute blank -- Se não existe objeto, ou desenha o dano sofrido nessa posição (de existir) ou não desenha nada
+ 
+-- Sprites da dinamite em todas as direções e com os ticks que tem 
  | norte    && tDnZero = Frames [nDina, zero]
  | sul      && tDnZero = Frames [sDina, zero]
  | este     && tDnZero = Frames [eDina, zero]
@@ -511,6 +533,8 @@ desenhaObjeto e ea textO i j
  | noroeste && tDnQuatro = Frames [noDina, quatro]
  | sudeste  && tDnQuatro = Frames [seDina, quatro]
  | sudoeste && tDnQuatro = Frames [soDina, quatro]
+
+-- Sprites da mina com os ticks que tem
  | sMina && tMinaZero    = Frames [mnSteve, zero]
  | sMina && tMinaUm      = Frames [mnSteve, um]
  | sMina && tMinaDois    = Frames [mnSteve, dois]
@@ -527,9 +551,11 @@ desenhaObjeto e ea textO i j
  | hMina && tMinaUm      = Frames [mnHerobrine, um]
  | hMina && tMinaDois    = Frames [mnHerobrine, dois]
  | hMina && tMinaNothing = mnHerobrine
- | barrilexp = bdest
- | barrilNExp= bndest
+ | barrilexp = bdest -- Barril que explode
+ | barrilNExp= bndest -- Barril que não explode
  | otherwise = im
+
+-- Chamamento dos sprites nas texturas na __Main__ 
             where obj              = objetosEstado e
                   haObj            = objetoNaPosicao (i,j) obj
                   Just o           = haObj
@@ -579,13 +605,16 @@ desenhaObjeto e ea textO i j
                   barrilexp        = elem (i,j) $ barrilExplode obj
                   barrilNExp       = elem (i,j) $ barrilNExplode obj
 
+-- | Função que verifica se existe um objeto numa posição
 objetoNaPosicao :: Posicao -> [Objeto] -> Maybe Objeto
 objetoNaPosicao _ [] = Nothing
 objetoNaPosicao p (o:os) = if posicaoObjeto o == p then Just o else objetoNaPosicao p os
 
+-- | Função que devolve a posição de um objeto
 posicaoObjeto :: Objeto -> Posicao
 posicaoObjeto o = if eBarril o then posicaoBarril o else posicaoDisparo o
 
+-- | Função que devolve a string de um objeto
 nomeDoObjeto :: Objeto -> String
 nomeDoObjeto o = if eBarril o then "Barril" else case tipoDisparo o of
                                                       Dinamite   -> "Dinamite"
@@ -594,6 +623,7 @@ nomeDoObjeto o = if eBarril o then "Barril" else case tipoDisparo o of
                                                       Bazuca     -> "Bazuca" 
                                                       Mina       -> "Mina" 
 
+-- | Função que verifica se aconteceu uma explosão numa dada posição
 explosaoTerra :: Posicao -> Estado -> Estado -> Bool
 explosaoTerra p e ea = if pf == pi then True else False
     where mapaEAnterior = mapaEstado ea
@@ -601,6 +631,7 @@ explosaoTerra p e ea = if pf == pi then True else False
           Just pi = encontraPosicaoMatriz p mapaEAnterior
           Just pf = encontraPosicaoMatriz p mapaE
 
+-- | Função que devolve a posição das minhocas que sofreram dano de uma explosão
 explosaoMinhoca :: [Minhoca] -> [Minhoca] -> [Posicao]
 explosaoMinhoca [] [] = []
 explosaoMinhoca (mf:mfs) (mi:mis) = if vf /= Morta && vf /= vi then if posicaoMinhoca mi == Nothing then explosaoMinhoca mfs mis else pm : explosaoMinhoca mfs mis else explosaoMinhoca mfs mis
@@ -608,6 +639,7 @@ explosaoMinhoca (mf:mfs) (mi:mis) = if vf /= Morta && vf /= vi then if posicaoMi
           vi = vidaMinhoca mi
           Just pm = posicaoMinhoca mi
 
+-- | Função generalizada que devolve as posições das dinamites numa dada direção
 dinamiteDir :: Direcao -> [Objeto] -> [Posicao]
 dinamiteDir _ [] = []
 dinamiteDir d (o:os)
@@ -620,6 +652,7 @@ dinamiteDir d (o:os)
           dd = direcaoDisparo o
           pd = posicaoDisparo o
 
+-- Direções específicas
 dinamiteNt = dinamiteDir Norte
 dinamiteSl = dinamiteDir Sul
 dinamiteEs = dinamiteDir Este
@@ -629,6 +662,7 @@ dinamiteNo = dinamiteDir Noroeste
 dinamiteSe = dinamiteDir Sudeste
 dinamiteSo = dinamiteDir Sudoeste
 
+-- | Função que devolve a posição das dinamites com um dado tick
 tempoDinamite :: Maybe Int -> [Objeto] -> [Posicao]
 tempoDinamite _ [] = []
 tempoDinamite i (o:os)
@@ -641,12 +675,14 @@ tempoDinamite i (o:os)
           pd = posicaoDisparo o
           id = tempoDisparo o
 
+-- Tick específicos
 tempoDinamiteZero    = tempoDinamite (Just 0)
 tempoDinamiteUm      = tempoDinamite (Just 1)
 tempoDinamiteDois    = tempoDinamite (Just 2)
 tempoDinamiteTres    = tempoDinamite (Just 3)
 tempoDinamiteQuatro  = tempoDinamite (Just 4)
 
+-- Função que devolve as posições das minas do Steve
 minaSteve :: [Objeto] -> [Posicao]
 minaSteve [] = []
 minaSteve (o:os) 
@@ -659,6 +695,7 @@ minaSteve (o:os)
           pd = posicaoDisparo o
           dd = donoDisparo o
 
+-- Função que devolve as posições das minas da Alex
 minaAlex :: [Objeto] -> [Posicao]
 minaAlex [] = []
 minaAlex (o:os) 
@@ -671,6 +708,7 @@ minaAlex (o:os)
           pd = posicaoDisparo o
           dd = donoDisparo o
 
+-- Função que devolve as posições das minas do Notch
 minaNotch :: [Objeto] -> [Posicao]
 minaNotch [] = []
 minaNotch (o:os) 
@@ -683,6 +721,7 @@ minaNotch (o:os)
           pd = posicaoDisparo o
           dd = donoDisparo o
 
+-- Função que devolve as posições das minas do Herobrine
 minaHerobrine :: [Objeto] -> [Posicao]
 minaHerobrine [] = []
 minaHerobrine (o:os) 
@@ -695,6 +734,7 @@ minaHerobrine (o:os)
           pd = posicaoDisparo o
           dd = donoDisparo o
 
+-- | Função que devolve a posição das minas com um dado tick
 tempoMina :: Maybe Int -> [Objeto] -> [Posicao]
 tempoMina _ [] = []
 tempoMina i (o:os)
@@ -707,32 +747,38 @@ tempoMina i (o:os)
           pd = posicaoDisparo o
           id = tempoDisparo o
 
+-- Ticks específicos
 tempoMinaNothing = tempoMina Nothing
 tempoMinaZero    = tempoMina (Just 0)
 tempoMinaUm      = tempoMina (Just 1)
 tempoMinaDois    = tempoMina (Just 2)
 
+-- | Função que devolve as posições dos barris que estão prestes a explodir
 barrilExplode :: [Objeto] -> [Posicao]
 barrilExplode [] = []
 barrilExplode (o:os)
  | eBarril o = if explodeBarril o then (posicaoBarril o) : barrilNExplode os else barrilExplode os
  | otherwise = barrilExplode os
 
+-- | Função que devolve as posições dos barris que não estão prestes a explodir
 barrilNExplode :: [Objeto] -> [Posicao]
 barrilNExplode [] = []
 barrilNExplode (o:os)
  | eBarril o = if explodeBarril o then barrilNExplode os else (posicaoBarril o) : barrilNExplode os
  | otherwise = barrilExplode os
 
+-- | Função que desenha o Menu
 desenhaMenu :: OpcaoMenu -> MenuImagens -> Frame
 desenhaMenu Play     (p,_,_) = p
 desenhaMenu Tutorial (_,t,_) = t
 desenhaMenu Exit     (_,_,e) = e
 
+-- | Função que desenha a imagem do Tutorial
 desenhaTutorial :: TexturasM -> Frame
 desenhaTutorial textM = let Just imgTut = lookup "imgTut" textM
                         in imgTut
-    
+
+-- | Função que desenhas as stats de um personagem
 desenhaStats :: TexturasM -> [Minhoca] -> NumMinhoca -> Maybe TipoArma -> Int -> Int -> Frame
 desenhaStats textM m nm ta i j
  | j == 0 = steveStats m nm ta textM
@@ -740,6 +786,7 @@ desenhaStats textM m nm ta i j
  | j == 2 = notchStats m nm ta textM
  | j == 3 = herobrineStats m nm ta textM
 
+-- | Função que desenhas as stats do Steve
 steveStats :: [Minhoca] -> NumMinhoca -> Maybe TipoArma -> TexturasM -> Frame
 steveStats m nm ta textM
  | vds == Morta || vds == Viva 0 = Frames [gStats,sVida]
@@ -763,6 +810,7 @@ steveStats m nm ta textM
           vds           = vidaMinhoca s
           sVida         = vidaSteve m textM
 
+-- | Função que devolve a imagem da vida do Steve
 vidaSteve :: [Minhoca] -> TexturasM -> Frame
 vidaSteve mis textM = let s  = mis !! 0
                           vs = vidaMinhoca s
@@ -790,6 +838,7 @@ vidaSteve mis textM = let s  = mis !! 0
                     Viva 10  -> v10
                     otherwise-> v0
 
+-- | Função que desenhas as stats da Alex
 alexStats :: [Minhoca] -> NumMinhoca -> Maybe TipoArma -> TexturasM -> Frame
 alexStats m nm ta textM 
  | vda == Morta || vda == Viva 0 = Frames [gStats, aVida]
@@ -813,6 +862,7 @@ alexStats m nm ta textM
           vda           = vidaMinhoca a
           aVida         = vidaAlex m textM
 
+-- | Função que devolve a imagem da vida da Alex
 vidaAlex :: [Minhoca] -> TexturasM -> Frame
 vidaAlex mis textM = let  a  = mis !! 1
                           va = vidaMinhoca a
@@ -840,6 +890,7 @@ vidaAlex mis textM = let  a  = mis !! 1
                     Viva 10  -> v10
                     otherwise-> v0
 
+-- | Função que desenhas as stats do Notch
 notchStats :: [Minhoca] -> NumMinhoca -> Maybe TipoArma -> TexturasM -> Frame
 notchStats m nm ta textM 
  | vdn == Morta || vdn == Viva 0 = Frames [gStats,nVida]
@@ -863,6 +914,7 @@ notchStats m nm ta textM
           vdn           = vidaMinhoca n
           nVida         = vidaNotch m textM
 
+-- | Função que devolve a imagem da vida do Notch
 vidaNotch :: [Minhoca] -> TexturasM -> Frame
 vidaNotch mis textM = let n  = mis !! 2
                           vn = vidaMinhoca n
@@ -890,6 +942,7 @@ vidaNotch mis textM = let n  = mis !! 2
                     Viva 10  -> v10
                     otherwise-> v0
 
+-- | Função que desenhas as stats do Herobrine
 herobrineStats :: [Minhoca] -> NumMinhoca -> Maybe TipoArma -> TexturasM -> Frame
 herobrineStats m nm ta textM
  | vdh == Morta || vdh == Viva 0 = Frames [gStats,hVida] 
@@ -913,6 +966,7 @@ herobrineStats m nm ta textM
           vdh           = vidaMinhoca h
           hVida         = vidaHerobrine m textM
 
+-- | Função que devolve a imagem da vida do Herobrine
 vidaHerobrine :: [Minhoca] -> TexturasM -> Frame
 vidaHerobrine mis textM = let h  = mis !! 3
                               vh = vidaMinhoca h
@@ -940,28 +994,25 @@ vidaHerobrine mis textM = let h  = mis !! 3
                     Viva 10  -> v10
                     otherwise-> v0
 
+-- Estado inicial
 estadoInicial = Estado
-  { mapaEstado =
-      [[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-      ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-      ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-      ,[Ar,Ar,Ar,Pedra,Agua,Agua,Agua,Pedra,Ar,Ar,Ar,Ar,Pedra,Agua,Agua,Agua,Pedra,Ar,Ar,Ar]
-      ,[Ar,Ar,Ar,Pedra,Pedra,Pedra,Pedra,Pedra,Ar,Ar,Ar,Ar,Pedra,Pedra,Pedra,Pedra,Pedra,Ar,Ar,Ar]
-      ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
-      ,[Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra
-      ,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Terra]
-      ]
-
-  , objetosEstado =
-      [ Barril {posicaoBarril = (5,3), explodeBarril = False}
-      , Barril {posicaoBarril = (5,10), explodeBarril = False}
-      , Barril {posicaoBarril = (5,16), explodeBarril = False}
-      ]
-
-  , minhocasEstado =
-      [ Minhoca {posicaoMinhoca = Just (5,1),  vidaMinhoca = Viva 100, jetpackMinhoca = 50, escavadoraMinhoca = 50, bazucaMinhoca = 50, minaMinhoca = 50, dinamiteMinhoca = 50}
-      , Minhoca {posicaoMinhoca = Just (5,6),  vidaMinhoca = Viva 100, jetpackMinhoca = 50, escavadoraMinhoca = 50, bazucaMinhoca = 50, minaMinhoca = 50, dinamiteMinhoca = 50}
-      , Minhoca {posicaoMinhoca = Just (5,12), vidaMinhoca = Viva 100, jetpackMinhoca = 50, escavadoraMinhoca = 50, bazucaMinhoca = 50, minaMinhoca = 50, dinamiteMinhoca = 50}
-      , Minhoca {posicaoMinhoca = Just (5,18), vidaMinhoca = Viva 100, jetpackMinhoca = 50, escavadoraMinhoca = 50, bazucaMinhoca = 50, minaMinhoca = 50, dinamiteMinhoca = 50}
-      ]
-  }
+    { mapaEstado =
+        [[Ar,Ar,Ar,Ar,Ar,Ar,Terra,Terra,Terra,Terra,Terra,Terra,Terra,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Terra,Terra,Ar,Terra,Terra,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Terra,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Pedra,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
+        ,[Pedra,Pedra,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Pedra]
+        ,[Pedra,Terra,Terra,Terra,Ar,Ar,Pedra,Terra,Agua,Agua,Terra,Terra,Pedra,Ar,Ar,Terra,Terra,Terra,Terra,Terra]
+        ,[Agua,Agua,Agua,Agua,Ar,Ar,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Pedra,Ar,Ar,Pedra,Terra,Pedra,Terra,Pedra]
+        ]
+    , objetosEstado =
+        [Barril {posicaoBarril = (4,12), explodeBarril = False}
+        ,Barril {posicaoBarril = (1,9), explodeBarril = False}
+        ]
+    , minhocasEstado =
+        [Minhoca {posicaoMinhoca = Just (3,1), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}
+        ,Minhoca {posicaoMinhoca = Just (4,6), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}
+        ,Minhoca {posicaoMinhoca = Just (4,10), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}
+        ,Minhoca {posicaoMinhoca = Just (3,19), vidaMinhoca = Viva 100, jetpackMinhoca = 5, escavadoraMinhoca = 5, bazucaMinhoca = 5, minaMinhoca = 5, dinamiteMinhoca = 5}
+        ]
+    }

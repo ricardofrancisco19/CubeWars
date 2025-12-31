@@ -18,7 +18,7 @@ reageEventos e w = case tela w of
                     TutorialM -> reageEventosTutorial e w 
 reageEventos _ w = w
 
--- | Função que reage a eventos no jgogo conforme as teclas pressionadas
+-- | Função que reage a eventos no jogo conforme as teclas pressionadas
 --
 -- Eventos das teclas:
 -- Seleção da minhoca com a tecla @'1'@
@@ -39,9 +39,9 @@ delete :: Eq a => a -> [a] -> [a]
 delete _ [] = []
 delete a (m:ms) = if a == m then ms else m : (delete a ms)
 
--- | Função que seleciona a próxima minhoca viva
+-- | Função que seleciona a próxima minhoca
 --
--- Nota: Se ultrapassar o maior índice, devolve o índice 0 
+--  __OBS:__  Se ultrapassar o maior índice, devolve o índice 0 
 selecionaMinhoca :: Estado -> NumMinhoca -> NumMinhoca
 selecionaMinhoca e n = if iNovo > iMax then 0 else iNovo 
     where iMax = minhocaMax (minhocasEstado e)
@@ -59,7 +59,7 @@ proximaArma tp = case tp of
 
 -- | Função que reage a eventos no menu conforme as teclas pressionadas
 --
--- Nota: Para confirmar a opção selecionada, usa-se a tecla @Enter@
+--  __OBS:__  Para confirmar a opção selecionada, usa-se a tecla @Enter@
 reageEventosMenu :: Event -> Worms -> Worms
 reageEventosMenu (EventKey (SpecialKey KeyDown) Down _ _) w = case tela w of
                                                                Menu op -> w {tela = Menu (proximaOpcao op)}
@@ -76,7 +76,7 @@ reageEventosMenu _ w = w
 
 -- | Função que reage a eventos no ecrã do tutorial
 --
--- Nota: Nesta função, a única tecla que pode ser selecionada é a tecla @'m'@ para regressar ao menu
+--  __OBS:__  Nesta função, a única tecla que pode ser selecionada é a tecla @'m'@ para regressar ao menu
 reageEventosTutorial :: Event -> Worms -> Worms
 reageEventosTutorial (EventKey (Char 'm') Down _ _ ) w = w {tela = Menu Play}  
 reageEventosTutorial _ w = w
