@@ -48,17 +48,15 @@ avancaObjetoJogada e objetos (i,objeto') = if elem objeto' objetos
 -- | Para um número de ticks desde o início da tática, dado um estado, determina a próxima jogada.
 jogadaTatica :: Ticks -> Estado -> (NumMinhoca,Jogada)
 jogadaTatica t e
- | bz >= 1 && norte         = (iViva, Dispara Bazuca Norte)
- | bz >= 1 && nordeste      = (iViva, Dispara Bazuca Nordeste)
- | bz >= 1 && noroeste      = (iViva, Dispara Bazuca Noroeste)
- | bz >= 1 && este          = (iViva, Dispara Bazuca Este)
- | bz >= 1 && oeste         = (iViva, Dispara Bazuca Oeste)
- | bz >= 1                  = (iViva, Dispara Bazuca Sul)
- | esc > 0 && escavaSul     = (iViva, Dispara Escavadora Sul)
- | esc > 0 && escavaEste    = (iViva, Dispara Escavadora Este)
- | esc > 0 && escavaOeste   = (iViva, Dispara Escavadora Oeste)
- | mn >= 1                  = if minhocaAreaMina min (minhocasEstado e) then (iViva, Dispara Mina Sul) else (iViva, move)
- | otherwise                = (iViva, move)
+ | bz >= 1 && norte            = (iViva, Dispara Bazuca Norte)
+ | bz >= 1 && nordeste         = (iViva, Dispara Bazuca Nordeste)
+ | bz >= 1 && noroeste         = (iViva, Dispara Bazuca Noroeste)
+ | bz >= 1 && este             = (iViva, Dispara Bazuca Este)
+ | bz >= 1 && oeste            = (iViva, Dispara Bazuca Oeste)
+ | bz >= 1                     = (iViva, Dispara Bazuca Sul)
+ | posicaoMinhoca min /= Nothing && es >= 1 && ta /= Just Pedra = (iViva, Dispara Escavadora Sul)
+ | mn >= 1                     = if minhocaAreaMina min (minhocasEstado e) then (iViva, Dispara Mina Sul) else (iViva, move)
+ | otherwise                   = (iViva, move)
     where minhocas = minhocasEstado e
           iViva = minViva 0 minhocas 
           min = minhocas !! iViva
@@ -72,11 +70,9 @@ jogadaTatica t e
           este = bazucaCaminho pm Este e
           oeste = bazucaCaminho pm Oeste e
           estadoSeguinte = avancaEstado e
-          esc = escavadoraMinhoca min
-          escavaSul = escavadoraCaminhoSul pm esc e
-          escavaEste = escavadoraCaminhoLados Este pm esc e
-          escavaOeste = escavadoraCaminhoLados Oeste pm esc e
-
+          es = escavadoraMinhoca min
+          pa = posicaoAbaixo pm
+          ta = encontraPosicaoMatriz pa (mapaEstado e)
 
 -- | Função que devolve o índice da primeira minhoca viva numa lista de minhocas
 minViva :: Int -> [Minhoca] -> Int
@@ -124,28 +120,6 @@ minhocaAreaMina m mis = if elem norte pmis || elem sul pmis || elem este pmis ||
           oeste = movePosicao Oeste pm
           este = movePosicao Este pm
           pmis = posicoesMinhocas mis
-
--- | Função que verifica se é possível escavar para sul saindo do mapa
-escavadoraCaminhoSul :: Posicao -> Int -> Estado -> Bool
-escavadoraCaminhoSul _ 0 _ = True
-escavadoraCaminhoSul p balas e = case encontraPosicaoMatriz (proxPosicao) (mapaEstado e) of
-                                  Nothing -> True
-                                  Just t
-                                    | t == Pedra -> False
-                                    | otherwise  -> escavadoraCaminhoSul (proxPosicao) (balas - 1) e
-                                where proxPosicao = movePosicao Sul p
-
--- | Função que verifica se é possível escavar para Este ou Oeste saindo do mapa
--- Para além de evitar pedra, garante que no último passo existe suporte por baixo da posição escavada, evitando quedas inválidas
-escavadoraCaminhoLados :: Direcao -> Posicao -> Int -> Estado -> Bool
-escavadoraCaminhoLados _ _ 0 _ = True
-escavadoraCaminhoLados d p balas e = case encontraPosicaoMatriz (proxPosicao) (mapaEstado e) of
-                                     Nothing -> False
-                                     Just t
-                                       | t == Pedra -> False
-                                       | balas == 1 -> temSuporte (proxPosicao) e
-                                       | otherwise  -> escavadoraCaminhoLados d (proxPosicao) (balas - 1) e
-                                   where proxPosicao = movePosicao d p
 
 -- | Função auxiliar da função 'escavadoraCaminhoLados' que verifica se uma posição tem suporte
 --
