@@ -49,11 +49,12 @@ avancaObjetoJogada e objetos (i,objeto') = if elem objeto' objetos
 jogadaTatica :: Ticks -> Estado -> (NumMinhoca,Jogada)
 jogadaTatica t e
  | bz >= 1 && norte            = (iViva, Dispara Bazuca Norte)
- | bz >= 1 && nordeste         = (iViva, Dispara Bazuca Nordeste)
  | bz >= 1 && noroeste         = (iViva, Dispara Bazuca Noroeste)
+ | bz >= 1 && nordeste         = (iViva, Dispara Bazuca Nordeste)
  | bz >= 1 && este             = (iViva, Dispara Bazuca Este)
  | bz >= 1 && oeste            = (iViva, Dispara Bazuca Oeste)
  | bz >= 1                     = (iViva, Dispara Bazuca Sul)
+ | dn >= 1                     = (iViva, Dispara Dinamite Este)
  | posicaoMinhoca min /= Nothing && es >= 1 && ta /= Just Pedra = (iViva, Dispara Escavadora Sul)
  | mn >= 1                     = if minhocaAreaMina min (minhocasEstado e) then (iViva, Dispara Mina Sul) else (iViva, move)
  | otherwise                   = (iViva, move)
@@ -69,8 +70,8 @@ jogadaTatica t e
           noroeste = bazucaCaminho pm Noroeste e
           este = bazucaCaminho pm Este e
           oeste = bazucaCaminho pm Oeste e
-          estadoSeguinte = avancaEstado e
           es = escavadoraMinhoca min
+          dn = dinamiteMinhoca min
           pa = posicaoAbaixo pm
           ta = encontraPosicaoMatriz pa (mapaEstado e)
 
@@ -106,30 +107,17 @@ bazucaCaminho p d e = if barril || minhoca then True else if not (ePosicaoMatriz
           barril = elem (proxPosicao) (posicoesBarris (objetosEstado e))
           minhoca = minhocaNaPosicao (proxPosicao) (minhocasEstado e)
 
--- | Função auxiliar da função 'bazucaCaminho' que verifica se uma minhoca está viva e tem posição
+-- | Função auxiliar da função 'bazucaCaminho' que verifica se existe uma minhoca numa dada posicão
 minhocaNaPosicao :: Posicao -> [Minhoca] -> Bool
 minhocaNaPosicao _ [] = False
-minhocaNaPosicao p (m:ms) = if posicaoMinhoca m == Just p && vidaMinhoca m /= Morta then True else minhocaNaPosicao p ms
+minhocaNaPosicao p (m:ms) = if posicaoMinhoca m == Just p then True else minhocaNaPosicao p ms
 
 -- | Função que verifica se existe alguma minhoca à volta de outra minhoca
 minhocaAreaMina :: Minhoca -> [Minhoca] -> Bool
-minhocaAreaMina m mis = if elem norte pmis || elem sul pmis || elem este pmis || elem oeste pmis then True else False
+minhocaAreaMina m mis = if posicaoMinhoca m == Nothing then False else elem norte pmis || elem sul pmis || elem este pmis || elem oeste pmis
     where Just pm = posicaoMinhoca m
           norte = movePosicao Norte pm
           sul = movePosicao Sul pm
           oeste = movePosicao Oeste pm
           este = movePosicao Este pm
           pmis = posicoesMinhocas mis
-
--- | Função auxiliar da função 'escavadoraCaminhoLados' que verifica se uma posição tem suporte
---
--- Existe suporte se:
--- O terreno abaixo for opaco ;
--- Exisitr um barril ou uma minhoca abaixo.
-temSuporte :: Posicao -> Estado -> Bool
-temSuporte p e = case encontraPosicaoMatriz abaixo (mapaEstado e) of
-                  Just t | eTerrenoOpaco t -> True
-                  _                        -> barril || minhoca
-                where abaixo = posicaoAbaixo p
-                      barril = elem abaixo (posicoesBarris (objetosEstado e))
-                      minhoca = minhocaNaPosicao abaixo (minhocasEstado e)
