@@ -21,6 +21,7 @@ reageTempo t w
         where avancaTempo = avancaEstado (estado w)
               Just armaD = arma w
 
+-- | Função que executa o movimento da minhoca consoante as teclas pressionadas
 mov :: [SpecialKey] -> Estado -> NumMinhoca -> Estado 
 mov ls e n
  | elem KeyUp ls && elem KeyRight ls = efetuaJogada n (Move Nordeste) e 
@@ -33,6 +34,7 @@ mov ls e n
  | elem KeyLeft ls = efetuaJogada n (Move Oeste) e
  | otherwise = e
 
+-- | Função que executa o disparo feito pela minhoca na direção correspondente às teclas pressionadas
 disparar :: [SpecialKey] -> Estado -> NumMinhoca -> TipoArma -> Estado
 disparar ls e n ta
  | elem KeyUp ls && elem KeyRight ls = efetuaJogada n (Dispara ta Nordeste) e
