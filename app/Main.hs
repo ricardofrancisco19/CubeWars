@@ -24,27 +24,30 @@ main :: IO ()
 main = do
 
 -- Sprites em Picture
-  terra          <- loadBMP "assets/Terra.bmp"
-  agua           <- loadBMP "assets/Agua.bmp"
-  pedra          <- loadBMP "assets/pedra.bmp"
-  ar             <- loadBMP "assets/ceu.bmp"
-  Just dano      <- loadJuicy "assets/dano.png"
-  Just bazuca    <- loadJuicy "assets/Bazuca.png"
-  Just mina      <- loadJuicy "assets/Mina.png"
-  Just barril    <- loadJuicy "assets/Barril.png"
-  Just ebarril   <- loadJuicy "assets/EBarril.png"
-  Just nDina     <- loadJuicy "assets/NDinamite.png"
-  Just sDina     <- loadJuicy "assets/SDinamite.png"
-  Just eDina     <- loadJuicy "assets/EsDinamite.png"
-  Just oDina     <- loadJuicy "assets/ODinamite.png"
-  Just neDina    <- loadJuicy "assets/NeDinamite.png"
-  Just noDina    <- loadJuicy "assets/NoDinamite.png"
-  Just soDina    <- loadJuicy "assets/SoDinamite.png"
-  Just seDina    <- loadJuicy "assets/SeDinamite.png" 
-  Just grave     <- loadJuicy "assets/Grave.png"
-  Just menuPlay  <- loadJuicy "assets/MenuPlay.png"
+  terra             <- loadBMP "assets/Terra.bmp"
+  agua              <- loadBMP "assets/Agua.bmp"
+  pedra             <- loadBMP "assets/pedra.bmp"
+  ar                <- loadBMP "assets/ceu.bmp"
+  Just dano         <- loadJuicy "assets/dano.png"
+  Just bazuca       <- loadJuicy "assets/Bazuca.png"
+  Just mnSteve      <- loadJuicy "assets/mnSteve.png"
+  Just mnAlex       <- loadJuicy "assets/mnAlex.png"
+  Just mnNotch      <- loadJuicy "assets/mnNotch.png"
+  Just mnHerobrine  <- loadJuicy "assets/mnHerobrine.png"
+  Just barril       <- loadJuicy "assets/Barril.png"
+  Just ebarril      <- loadJuicy "assets/EBarril.png"
+  Just nDina        <- loadJuicy "assets/NDinamite.png"
+  Just sDina        <- loadJuicy "assets/SDinamite.png"
+  Just eDina        <- loadJuicy "assets/EsDinamite.png"
+  Just oDina        <- loadJuicy "assets/ODinamite.png"
+  Just neDina       <- loadJuicy "assets/NeDinamite.png"
+  Just noDina       <- loadJuicy "assets/NoDinamite.png"
+  Just soDina       <- loadJuicy "assets/SoDinamite.png"
+  Just seDina       <- loadJuicy "assets/SeDinamite.png" 
+  Just grave        <- loadJuicy "assets/Grave.png"
+  Just menuPlay     <- loadJuicy "assets/MenuPlay.png"
   Just menuTutorial <- loadJuicy "assets/MenuTutorial.png"
-  Just menuExit  <- loadJuicy "assets/MenuExit.png"
+  Just menuExit     <- loadJuicy "assets/MenuExit.png"
 
   Just steve     <- loadJuicy "assets/Steve.png"
   Just sBzNt     <- loadJuicy "assets/sBzNt.png"
@@ -166,25 +169,57 @@ main = do
   Just hEsEs     <- loadJuicy "assets/hEsEs.png"
   Just hEsOs     <- loadJuicy "assets/hEsOs.png"
 
+  Just sStats      <- loadJuicy "assets/sStats.jpg"
+  Just sStatsM     <- loadJuicy "assets/sStatsM.png"
+  Just sStatsJp    <- loadJuicy "assets/sStatsJp.png"
+  Just sStatsEs    <- loadJuicy "assets/sStatsEs.png"
+  Just sStatsBz    <- loadJuicy "assets/sStatsBz.png"
+  Just sStatsDn    <- loadJuicy "assets/sStatsDn.png"
+  Just sStatsMn    <- loadJuicy "assets/sStatsMn.png"
+  Just aStats      <- loadJuicy "assets/aStats.png"
+  Just aStatsM     <- loadJuicy "assets/aStatsM.png"
+  Just aStatsJp    <- loadJuicy "assets/aStatsJp.png"
+  Just aStatsEs    <- loadJuicy "assets/aStatsEs.png"
+  Just aStatsBz    <- loadJuicy "assets/aStatsBz.png"
+  Just aStatsDn    <- loadJuicy "assets/aStatsDn.png"
+  Just aStatsMn    <- loadJuicy "assets/aStatsMn.png"
+  Just nStats      <- loadJuicy "assets/nStats.png"
+  Just nStatsM     <- loadJuicy "assets/nStatsM.png"
+  Just nStatsJp    <- loadJuicy "assets/nStatsJp.png"
+  Just nStatsEs    <- loadJuicy "assets/nStatsEs.png"
+  Just nStatsBz    <- loadJuicy "assets/nStatsBz.png"
+  Just nStatsDn    <- loadJuicy "assets/nStatsDn.png"
+  Just nStatsMn    <- loadJuicy "assets/nStatsMn.png"
+  Just hStats      <- loadJuicy "assets/hStats.png"
+  Just hStatsM     <- loadJuicy "assets/hStatsM.png"
+  Just hStatsJp    <- loadJuicy "assets/hStatsJp.png"
+  Just hStatsEs    <- loadJuicy "assets/hStatsEs.png"
+  Just hStatsBz    <- loadJuicy "assets/hStatsBz.png"
+  Just hStatsDn    <- loadJuicy "assets/hStatsDn.png"
+  Just hStatsMn    <- loadJuicy "assets/hStatsMn.png"
+
 -- Sprites em Frame
-  let fAgua     = Stretch Nothing agua
-      fTerra    = Stretch Nothing terra
-      fPedra    = Stretch Nothing pedra
-      fAr       = Stretch Nothing ar
-      fDano     = Stretch Nothing dano
-      fBazuca   = fit Nothing alignCenter bazuca 
-      fMina     = fit Nothing alignBottom mina
-      fBarril   = Stretch Nothing barril
-      fEBarril  = Stretch Nothing ebarril
-      fNDina    = fit Nothing alignCenter nDina
-      fSDina    = fit Nothing alignCenter sDina
-      fODina    = fit Nothing alignCenter oDina
-      fEDina    = fit Nothing alignCenter eDina
-      fNeDina    = fit Nothing alignCenter neDina
-      fNoDina    = fit Nothing alignCenter noDina
-      fSeDina    = fit Nothing alignCenter seDina
-      fSoDina    = fit Nothing alignCenter soDina
-      fGrave    = Stretch Nothing grave
+  let fAgua        = Stretch Nothing agua
+      fTerra       = Stretch Nothing terra
+      fPedra       = Stretch Nothing pedra
+      fAr          = Stretch Nothing ar
+      fDano        = Stretch Nothing dano
+      fBazuca      = fit Nothing alignCenter bazuca 
+      fmnSteve     = fit Nothing alignBottom mnSteve
+      fmnAlex      = fit Nothing alignBottom mnAlex
+      fmnNotch     = fit Nothing alignBottom mnNotch
+      fmnHerobrine = fit Nothing alignBottom mnHerobrine
+      fBarril      = Stretch Nothing barril
+      fEBarril     = Stretch Nothing ebarril
+      fNDina       = fit Nothing alignCenter nDina
+      fSDina       = fit Nothing alignCenter sDina
+      fODina       = fit Nothing alignCenter oDina
+      fEDina       = fit Nothing alignCenter eDina
+      fNeDina      = fit Nothing alignCenter neDina
+      fNoDina      = fit Nothing alignCenter noDina
+      fSeDina      = fit Nothing alignCenter seDina
+      fSoDina      = fit Nothing alignCenter soDina
+      fGrave       = Stretch Nothing grave
 
       fSteve    = Stretch Nothing steve
       fsBzNt    = Stretch Nothing sBzNt
@@ -309,6 +344,35 @@ main = do
       fMenuPlay = Stretch Nothing menuPlay
       fMenuTutorial = Stretch Nothing menuTutorial
       fMenuExit = Stretch Nothing menuExit
+
+      fsStats   = Stretch Nothing sStats
+      fsStatsM  = Stretch Nothing sStatsM
+      fsStatsJp = Stretch Nothing sStatsJp
+      fsStatsEs = Stretch Nothing sStatsEs
+      fsStatsBz = Stretch Nothing sStatsBz
+      fsStatsDn = Stretch Nothing sStatsDn
+      fsStatsMn = Stretch Nothing sStatsMn
+      faStats   = Stretch Nothing aStats
+      faStatsM  = Stretch Nothing aStatsM
+      faStatsJp = Stretch Nothing aStatsJp
+      faStatsEs = Stretch Nothing aStatsEs
+      faStatsBz = Stretch Nothing aStatsBz
+      faStatsDn = Stretch Nothing aStatsDn
+      faStatsMn = Stretch Nothing aStatsMn
+      fnStats   = Stretch Nothing nStats
+      fnStatsM  = Stretch Nothing nStatsM
+      fnStatsJp = Stretch Nothing nStatsJp
+      fnStatsEs = Stretch Nothing nStatsEs
+      fnStatsBz = Stretch Nothing nStatsBz
+      fnStatsDn = Stretch Nothing nStatsDn
+      fnStatsMn = Stretch Nothing nStatsMn
+      fhStats   = Stretch Nothing hStats
+      fhStatsM  = Stretch Nothing hStatsM
+      fhStatsJp = Stretch Nothing hStatsJp
+      fhStatsEs = Stretch Nothing hStatsEs
+      fhStatsBz = Stretch Nothing hStatsBz
+      fhStatsDn = Stretch Nothing hStatsDn
+      fhStatsMn = Stretch Nothing hStatsMn
 
       it = Worms { estado = estadoInicial
 
@@ -438,7 +502,10 @@ main = do
                                   ,("Morto",fGrave)]
 
                  , objetos = [ ("Bazuca",fBazuca)
-                              ,("Mina",fMina)
+                              ,("mnSteve",fmnSteve)
+                              ,("mnAlex",fmnAlex)
+                              ,("mnNotch",fmnNotch)
+                              ,("mnHerobrine",fmnHerobrine)
                               ,("Barril",fBarril)
                               ,("EBarril",fEBarril)
                               ,("nDina",fNDina)
@@ -450,6 +517,35 @@ main = do
                               ,("soDina",fSoDina)
                               ,("noDina",fNoDina)
                               ,("Dano",fDano)]
+
+                 , stats = [("sStats",fsStats)
+                           ,("sStatsM",fsStatsM)
+                           ,("sStatsJp",fsStatsJp)
+                           ,("sStatsEs",fsStatsEs)
+                           ,("sStatsBz",fsStatsBz)
+                           ,("sStatsDn",fsStatsDn)
+                           ,("sStatsMn",fsStatsMn)
+                           ,("aStats",faStats)
+                           ,("aStatsM",faStatsM)
+                           ,("aStatsJp",faStatsJp)
+                           ,("aStatsEs",faStatsEs)
+                           ,("aStatsBz",faStatsBz)
+                           ,("aStatsDn",faStatsDn)
+                           ,("aStatsMn",faStatsMn)
+                           ,("nStats",fnStats)
+                           ,("nStatsM",fnStatsM)
+                           ,("nStatsJp",fnStatsJp)
+                           ,("nStatsEs",fnStatsEs)
+                           ,("nStatsBz",fnStatsBz)
+                           ,("nStatsDn",fnStatsDn)
+                           ,("nStatsMn",fnStatsMn)
+                           ,("hStats",fhStats)
+                           ,("hStatsM",fhStatsM)
+                           ,("hStatsJp",fhStatsJp)
+                           ,("hStatsEs",fhStatsEs)
+                           ,("hStatsBz",fhStatsBz)
+                           ,("hStatsDn",fhStatsDn)
+                           ,("hStatsMn",fhStatsMn)]
 
                  , minSelect = 0
 

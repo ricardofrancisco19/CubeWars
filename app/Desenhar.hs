@@ -20,37 +20,19 @@ import Tempo
 desenha :: Worms -> Frame
 desenha w = case tela w of
              Menu op -> desenhaMenu op (menuImagens w)
-             Jogo -> if validaEstado (estado w) then desenhaEstado (terrenos w) (personagens w) (minSelect w) (arma w) (objetos w) (estado w) (estadoA w) else (absolute blank)
+             Jogo -> if validaEstado (estado w) then desenhaEstado (terrenos w) (personagens w) (minSelect w) (arma w) (objetos w) (stats w) (estado w) (estadoA w) else (absolute blank)
 
-desenhaEstado :: TexturasT -> TexturasP -> NumMinhoca -> Maybe TipoArma -> TexturasO -> Estado -> Estado -> Frame
-desenhaEstado textT textP nm ta textO e ea = Frames [jogo,asta]
+desenhaEstado :: TexturasT -> TexturasP -> NumMinhoca -> Maybe TipoArma -> TexturasO -> TexturasM -> Estado -> Estado -> Frame
+desenhaEstado textT textP nm ta textO textM e ea = Frames [jogo,stats]
             where
-            (m:ms) = mapaEstado e
-            colunas = length m
-            linhas = length (m:ms)
-            terrenos = grid colunas linhas (desenhaMapa e textT)
+            (m:ms)      = mapaEstado e
+            colunas     = length m
+            linhas      = length (m:ms)
+            terrenos    = grid colunas linhas (desenhaMapa e textT)
             personagens = grid colunas linhas (desenhaMinhoca e textP ea ta)
-            objetos = grid colunas linhas (desenhaObjeto e ea textO)
-            jogo = Zoom 1 0.75 alignTop $ Frames [terrenos,personagens,objetos,a,b]
-            asta = Zoom 1 0.25 alignBottom $ (grid 4 1 (desenhaStats nm ta)) 
-            a = Zoom 0.5 0.5 alignCenter $ banner (show nm) black
-            b = Zoom 0.5 0.5 alignCenter $ banner (show ta) red
-
-desenhaStats :: NumMinhoca -> Maybe TipoArma -> Int -> Int -> Frame
-desenhaStats nm ta i j
- | j == 0 = steveStats ta
- | otherwise = solidEllipsis blue
-
-steveStats :: Maybe TipoArma -> Frame
-steveStats ta = case ta of 
-    Just Bazuca -> solidEllipsis red
-    Just Jetpack -> solidEllipsis black
-    Just Dinamite -> solidEllipsis blue
-    _ -> solidEllipsis yellow
-
---alexStats :: Estado -> Maybe TipoArma -> Frame
---alexStats e ta =
-
+            objetos     = grid colunas linhas (desenhaObjeto e ea textO)
+            jogo        = Zoom 1 0.75 alignTop $ Frames [terrenos,personagens,objetos]
+            stats       = Zoom 1 0.25 alignBottom $ (grid 4 1 (desenhaStats textM (minhocasEstado e) nm ta)) 
 
 desenhaMapa :: Estado -> TexturasT -> Int -> Int -> Frame
 desenhaMapa e textT i j = t'
@@ -345,9 +327,9 @@ desenhaMinhoca e textP ea ta i j
     pHerobrine    = Just (i,j) == posHerobrine me
     usaBazuca     = elem (i,j) $ usouBazuca me mea
     usaJetpack    = elem (i,j) $ usouJetpack me mea
-    usaEscavadora = elem (i,j) $ usouEscavadora me mea
+    usaEscavadora = elem (i,j) $ usouEscavadora mea me
     usaDinamite   = elem (i,j) $ usouDinamite me mea
-    usaMina       = elem (i,j) $ usouMina me mea
+    usaMina       = elem (i,j) $ usouMina mea me
     dNorte        = elem (i,j) $ olhaNorte oe me 
     dSul          = elem (i,j) $ olhaSul oe me
     dEste         = elem (i,j) $ olhaEste oe me 
@@ -408,19 +390,17 @@ usouBazuca (mi:mis) (mf:mfs) =
 
 usouJetpack :: [Minhoca] -> [Minhoca] -> [Posicao]
 usouJetpack [] [] = []
-usouJetpack (mi:mis) (mf:mfs) =
-    let jpi = jetpackMinhoca mi
-        jpf = jetpackMinhoca mf
-        Just pm = posicaoMinhoca mi
-    in if jpi /= jpf then pm : usouJetpack mis mfs else usouJetpack mis mfs
+usouJetpack (mi:mis) (mf:mfs) = if jpi /= jpf then if posicaoMinhoca mf == Nothing then usouJetpack mis mfs else pm : usouJetpack mis mfs else usouJetpack mis mfs
+    where jpi = jetpackMinhoca mi
+          jpf = jetpackMinhoca mf
+          Just pm = posicaoMinhoca mi
 
 usouEscavadora :: [Minhoca] -> [Minhoca] -> [Posicao]
 usouEscavadora [] [] = []
-usouEscavadora (mi:mis) (mf:mfs) =
-    let esi = escavadoraMinhoca mi
-        esf = escavadoraMinhoca mf
-        Just pm = posicaoMinhoca mi
-    in if esi /= esf then pm : usouEscavadora mis mfs else usouEscavadora mis mfs
+usouEscavadora (mi:mis) (mf:mfs) = if esi /= esf then if posicaoMinhoca mf == Nothing then usouEscavadora mis mfs else pm : usouEscavadora mis mfs else usouEscavadora mis mfs
+    where esi = escavadoraMinhoca mi
+          esf = escavadoraMinhoca mf
+          Just pm = posicaoMinhoca mi
 
 usouDinamite :: [Minhoca] -> [Minhoca] -> [Posicao]
 usouDinamite [] [] = []
@@ -489,43 +469,113 @@ moveJESudoeste = moveJEDir Sudoeste
 desenhaObjeto :: Estado -> Estado -> TexturasO -> Int -> Int -> Frame
 desenhaObjeto e ea textO i j
  | haObj == Nothing = if not (explosaoTerra (i,j) e ea) || elem (i,j) (explosaoMinhoca (minhocasEstado ea) (minhocasEstado e)) then dano else absolute blank
- | norte     = nDina
- | sul       = sDina
- | este      = eDina
- | oeste     = oDina
- | nordeste  = neDina
- | noroeste  = noDina
- | sudeste   = seDina
- | sudoeste  = soDina
+ | norte    && tDnZero = Frames [nDina, zero]
+ | sul      && tDnZero = Frames [sDina, zero]
+ | este     && tDnZero = Frames [eDina, zero]
+ | oeste    && tDnZero = Frames [oDina, zero]
+ | nordeste && tDnZero = Frames [neDina, zero]
+ | noroeste && tDnZero = Frames [noDina, zero]
+ | sudeste  && tDnZero = Frames [seDina, zero]
+ | sudoeste && tDnZero = Frames [soDina, zero]
+ | norte    && tDnUm = Frames [nDina, um]
+ | sul      && tDnUm = Frames [sDina, um]
+ | este     && tDnUm = Frames [eDina, um]
+ | oeste    && tDnUm = Frames [oDina, um]
+ | nordeste && tDnUm = Frames [neDina, um]
+ | noroeste && tDnUm = Frames [noDina, um]
+ | sudeste  && tDnUm = Frames [seDina, um]
+ | sudoeste && tDnUm = Frames [soDina, um]
+ | norte    && tDnDois = Frames [nDina, dois]
+ | sul      && tDnDois = Frames [sDina, dois]
+ | este     && tDnDois = Frames [eDina, dois]
+ | oeste    && tDnDois = Frames [oDina, dois]
+ | nordeste && tDnDois = Frames [neDina, dois]
+ | noroeste && tDnDois = Frames [noDina, dois]
+ | sudeste  && tDnDois = Frames [seDina, dois]
+ | sudoeste && tDnDois = Frames [soDina, dois]
+ | norte    && tDnTres = Frames [nDina, tres]
+ | sul      && tDnTres = Frames [sDina, tres]
+ | este     && tDnTres = Frames [eDina, tres]
+ | oeste    && tDnTres = Frames [oDina, tres]
+ | nordeste && tDnTres = Frames [neDina, tres]
+ | noroeste && tDnTres = Frames [noDina, tres]
+ | sudeste  && tDnTres = Frames [seDina, tres]
+ | sudoeste && tDnTres = Frames [soDina, tres]
+ | norte    && tDnQuatro = Frames [nDina, quatro]
+ | sul      && tDnQuatro = Frames [sDina, quatro]
+ | este     && tDnQuatro = Frames [eDina, quatro]
+ | oeste    && tDnQuatro = Frames [oDina, quatro]
+ | nordeste && tDnQuatro = Frames [neDina, quatro]
+ | noroeste && tDnQuatro = Frames [noDina, quatro]
+ | sudeste  && tDnQuatro = Frames [seDina, quatro]
+ | sudoeste && tDnQuatro = Frames [soDina, quatro]
+ | sMina && tMinaZero    = Frames [mnSteve, zero]
+ | sMina && tMinaUm      = Frames [mnSteve, um]
+ | sMina && tMinaDois    = Frames [mnSteve, dois]
+ | sMina && tMinaNothing = mnSteve
+ | aMina && tMinaZero    = Frames [mnAlex, zero]
+ | aMina && tMinaUm      = Frames [mnAlex, um]
+ | aMina && tMinaDois    = Frames [mnAlex, dois]
+ | aMina && tMinaNothing = mnAlex
+ | nMina && tMinaZero    = Frames [mnNotch, zero]
+ | nMina && tMinaUm      = Frames [mnNotch, um]
+ | nMina && tMinaDois    = Frames [mnNotch, dois]
+ | nMina && tMinaNothing = mnNotch
+ | hMina && tMinaZero    = Frames [mnHerobrine, zero]
+ | hMina && tMinaUm      = Frames [mnHerobrine, um]
+ | hMina && tMinaDois    = Frames [mnHerobrine, dois]
+ | hMina && tMinaNothing = mnHerobrine
  | barrilexp = bdest
  | barrilNExp= bndest
  | otherwise = im
-            where obj = objetosEstado e
-                  haObj = objetoNaPosicao (i,j) obj
-                  Just o = haObj
-                  nome = nomeDoObjeto o
-                  Just im = lookup nome textO
-                  Just dano = lookup "Dano" textO
-                  Just nDina  = lookup "nDina" textO
-                  Just sDina  = lookup "sDina" textO
-                  Just eDina  = lookup "eDina" textO
-                  Just oDina  = lookup "oDina" textO
-                  Just neDina = lookup "neDina" textO
-                  Just noDina = lookup "noDina" textO
-                  Just seDina = lookup "seDina" textO
-                  Just soDina = lookup "soDina" textO
-                  Just bdest  = lookup "EBarril" textO
-                  Just bndest = lookup "Barril" textO
-                  norte = elem (i,j) $ dinamiteNt obj
-                  sul = elem (i,j) $ dinamiteSl obj
-                  este = elem (i,j) $ dinamiteEs obj
-                  oeste = elem (i,j) $ dinamiteOs obj
-                  nordeste = elem (i,j) $ dinamiteNe obj
-                  sudeste = elem (i,j) $ dinamiteSe obj
-                  sudoeste = elem (i,j) $ dinamiteSo obj
-                  noroeste = elem (i,j) $ dinamiteNo obj
-                  barrilexp = elem (i,j) $ barrilExplode obj
-                  barrilNExp = elem (i,j) $ barrilNExplode obj
+            where obj              = objetosEstado e
+                  haObj            = objetoNaPosicao (i,j) obj
+                  Just o           = haObj
+                  nome             = nomeDoObjeto o
+                  Just im          = lookup nome textO
+                  Just dano        = lookup "Dano" textO
+                  Just nDina       = lookup "nDina" textO
+                  Just sDina       = lookup "sDina" textO
+                  Just eDina       = lookup "eDina" textO
+                  Just oDina       = lookup "oDina" textO
+                  Just neDina      = lookup "neDina" textO
+                  Just noDina      = lookup "noDina" textO
+                  Just seDina      = lookup "seDina" textO
+                  Just soDina      = lookup "soDina" textO
+                  Just bdest       = lookup "EBarril" textO
+                  Just bndest      = lookup "Barril" textO
+                  Just mnSteve     = lookup "mnSteve" textO
+                  Just mnAlex      = lookup "mnAlex" textO
+                  Just mnNotch     = lookup "mnNotch" textO
+                  Just mnHerobrine = lookup "mnHerobrine" textO
+                  norte            = elem (i,j) $ dinamiteNt obj
+                  sul              = elem (i,j) $ dinamiteSl obj
+                  este             = elem (i,j) $ dinamiteEs obj
+                  oeste            = elem (i,j) $ dinamiteOs obj
+                  nordeste         = elem (i,j) $ dinamiteNe obj
+                  sudeste          = elem (i,j) $ dinamiteSe obj
+                  sudoeste         = elem (i,j) $ dinamiteSo obj
+                  noroeste         = elem (i,j) $ dinamiteNo obj
+                  tDnZero          = elem (i,j) $ tempoDinamiteZero obj
+                  tDnUm            = elem (i,j) $ tempoDinamiteUm obj
+                  tDnDois          = elem (i,j) $ tempoDinamiteDois obj
+                  tDnTres          = elem (i,j) $ tempoDinamiteTres obj
+                  tDnQuatro        = elem (i,j) $ tempoDinamiteQuatro obj
+                  sMina            = elem (i,j) $ minaSteve obj
+                  aMina            = elem (i,j) $ minaAlex obj
+                  nMina            = elem (i,j) $ minaNotch obj 
+                  hMina            = elem (i,j) $ minaHerobrine obj
+                  tMinaNothing     = elem (i,j) $ tempoMinaNothing obj
+                  tMinaZero        = elem (i,j) $ tempoMinaZero obj
+                  tMinaUm          = elem (i,j) $ tempoMinaUm obj
+                  tMinaDois        = elem (i,j) $ tempoMinaDois obj
+                  zero             = Zoom 1 0.3 alignTop $ banner "0" black
+                  um               = Zoom 1 0.3 alignTop $ banner "1" black
+                  dois             = Zoom 1 0.3 alignTop $ banner "2" black
+                  tres             = Zoom 1 0.3 alignTop $ banner "3" black
+                  quatro           = Zoom 1 0.3 alignTop $ banner "4" black
+                  barrilexp        = elem (i,j) $ barrilExplode obj
+                  barrilNExp       = elem (i,j) $ barrilNExplode obj
 
 objetoNaPosicao :: Posicao -> [Objeto] -> Maybe Objeto
 objetoNaPosicao _ [] = Nothing
@@ -535,7 +585,8 @@ posicaoObjeto :: Objeto -> Posicao
 posicaoObjeto o = if eBarril o then posicaoBarril o else posicaoDisparo o
 
 nomeDoObjeto :: Objeto -> String
-nomeDoObjeto o = if eBarril o then "Barril" else case tipoDisparo o of 
+nomeDoObjeto o = if eBarril o then "Barril" else case tipoDisparo o of
+                                                      Dinamite   -> "Dinamite"
                                                       Jetpack    -> "Jetpack"
                                                       Escavadora -> "Escavadora"
                                                       Bazuca     -> "Bazuca" 
@@ -555,61 +606,109 @@ explosaoMinhoca (mf:mfs) (mi:mis) = if vf /= Morta && vf /= vi then if posicaoMi
           vi = vidaMinhoca mi
           Just pm = posicaoMinhoca mi
 
-dinamiteNt :: [Objeto] -> [Posicao]
-dinamiteNt [] = []
-dinamiteNt (o:os)
- | eBarril o = dinamiteNt os
- | tipoDisparo o == Dinamite && direcaoDisparo o == Norte = (posicaoDisparo o) : dinamiteNt os  
- | otherwise = dinamiteNt os
+dinamiteDir :: Direcao -> [Objeto] -> [Posicao]
+dinamiteDir _ [] = []
+dinamiteDir d (o:os)
+ | eBarril o = resto
+ | tp /= Dinamite = resto
+ | d == dd = pd : resto
+ | otherwise = resto
+    where resto = dinamiteDir d os
+          tp = tipoDisparo o
+          dd = direcaoDisparo o
+          pd = posicaoDisparo o
 
-dinamiteSl :: [Objeto] -> [Posicao]
-dinamiteSl [] = []
-dinamiteSl (o:os)
-    | eBarril o = dinamiteSl os
-    | tipoDisparo o == Dinamite && direcaoDisparo o == Sul = (posicaoDisparo o) : dinamiteSl os
-    | otherwise = dinamiteSl os
+dinamiteNt = dinamiteDir Norte
+dinamiteSl = dinamiteDir Sul
+dinamiteEs = dinamiteDir Este
+dinamiteOs = dinamiteDir Oeste
+dinamiteNe = dinamiteDir Nordeste
+dinamiteNo = dinamiteDir Noroeste
+dinamiteSe = dinamiteDir Sudeste
+dinamiteSo = dinamiteDir Sudoeste
 
-dinamiteEs :: [Objeto] -> [Posicao]
-dinamiteEs [] = []
-dinamiteEs (o:os)
-    | eBarril o = dinamiteEs os
-    | tipoDisparo o == Dinamite && direcaoDisparo o == Este = (posicaoDisparo o) : dinamiteEs os
-    | otherwise = dinamiteEs os
+tempoDinamite :: Maybe Int -> [Objeto] -> [Posicao]
+tempoDinamite _ [] = []
+tempoDinamite i (o:os)
+ | eBarril o = resto
+ | tp /= Dinamite = resto
+ | id == i = pd : resto
+ | otherwise = resto 
+    where resto = tempoDinamite i os
+          tp = tipoDisparo o
+          pd = posicaoDisparo o
+          id = tempoDisparo o
 
-dinamiteOs :: [Objeto] -> [Posicao]
-dinamiteOs [] = []
-dinamiteOs (o:os)
-    | eBarril o = dinamiteOs os
-    | tipoDisparo o == Dinamite && direcaoDisparo o == Oeste = (posicaoDisparo o) : dinamiteOs os
-    | otherwise = dinamiteOs os
+tempoDinamiteZero    = tempoDinamite (Just 0)
+tempoDinamiteUm      = tempoDinamite (Just 1)
+tempoDinamiteDois    = tempoDinamite (Just 2)
+tempoDinamiteTres    = tempoDinamite (Just 3)
+tempoDinamiteQuatro  = tempoDinamite (Just 4)
 
-dinamiteNe :: [Objeto] -> [Posicao]
-dinamiteNe [] = []
-dinamiteNe (o:os)
-    | eBarril o = dinamiteNe os
-    | tipoDisparo o == Dinamite && direcaoDisparo o == Nordeste = (posicaoDisparo o) : dinamiteNe os
-    | otherwise = dinamiteNe os
+minaSteve :: [Objeto] -> [Posicao]
+minaSteve [] = []
+minaSteve (o:os) 
+ | eBarril o = resto
+ | tp /= Mina = resto
+ | dd == 0 = pd : resto
+ | otherwise = resto
+    where resto = minaSteve os
+          tp = tipoDisparo o
+          pd = posicaoDisparo o
+          dd = donoDisparo o
 
-dinamiteSe :: [Objeto] -> [Posicao]
-dinamiteSe [] = []
-dinamiteSe (o:os)
-    | eBarril o = dinamiteSe os
-    | tipoDisparo o == Dinamite && direcaoDisparo o == Sudeste = (posicaoDisparo o) : dinamiteSe os
-    | otherwise = dinamiteSe os
+minaAlex :: [Objeto] -> [Posicao]
+minaAlex [] = []
+minaAlex (o:os) 
+ | eBarril o = resto
+ | tp /= Mina = resto
+ | dd == 1 = pd : resto
+ | otherwise = resto
+    where resto = minaAlex os
+          tp = tipoDisparo o
+          pd = posicaoDisparo o
+          dd = donoDisparo o
 
-dinamiteSo :: [Objeto] -> [Posicao]
-dinamiteSo [] = []
-dinamiteSo (o:os)
-    | eBarril o = dinamiteSo os
-    | tipoDisparo o == Dinamite && direcaoDisparo o == Sudoeste = (posicaoDisparo o) : dinamiteSo os
-    | otherwise = dinamiteSo os
+minaNotch :: [Objeto] -> [Posicao]
+minaNotch [] = []
+minaNotch (o:os) 
+ | eBarril o = resto
+ | tp /= Mina = resto
+ | dd == 2 = pd : resto
+ | otherwise = resto
+    where resto = minaNotch os
+          tp = tipoDisparo o
+          pd = posicaoDisparo o
+          dd = donoDisparo o
 
-dinamiteNo :: [Objeto] -> [Posicao]
-dinamiteNo [] = []
-dinamiteNo (o:os)
-    | eBarril o = dinamiteNo os
-    | tipoDisparo o == Dinamite && direcaoDisparo o == Noroeste = (posicaoDisparo o) : dinamiteNo os
-    | otherwise = dinamiteNo os
+minaHerobrine :: [Objeto] -> [Posicao]
+minaHerobrine [] = []
+minaHerobrine (o:os) 
+ | eBarril o = resto
+ | tp /= Mina = resto
+ | dd == 3 = pd : resto
+ | otherwise = resto
+    where resto = minaHerobrine os
+          tp = tipoDisparo o
+          pd = posicaoDisparo o
+          dd = donoDisparo o
+
+tempoMina :: Maybe Int -> [Objeto] -> [Posicao]
+tempoMina _ [] = []
+tempoMina i (o:os)
+ | eBarril o = resto
+ | tp /= Mina = resto
+ | id == i = pd : resto
+ | otherwise = resto 
+    where resto = tempoMina i os
+          tp = tipoDisparo o
+          pd = posicaoDisparo o
+          id = tempoDisparo o
+
+tempoMinaNothing = tempoMina Nothing
+tempoMinaZero    = tempoMina (Just 0)
+tempoMinaUm      = tempoMina (Just 1)
+tempoMinaDois    = tempoMina (Just 2)
 
 barrilExplode :: [Objeto] -> [Posicao]
 barrilExplode [] = []
@@ -628,7 +727,87 @@ desenhaMenu Play     (p,_,_) = p
 desenhaMenu Tutorial (_,t,_) = t
 desenhaMenu Exit     (_,_,e) = e
     
-estadoInicial = Estado
+desenhaStats :: TexturasM -> [Minhoca] -> NumMinhoca -> Maybe TipoArma -> Int -> Int -> Frame
+desenhaStats textM m nm ta i j
+ | j == 0 = steveStats m nm ta textM
+ | j == 1 = alexStats m nm ta textM
+ | j == 2 = notchStats m nm ta textM
+ | j == 3 = herobrineStats m nm ta textM
+ | otherwise = solidEllipsis blue
+
+steveStats :: [Minhoca] -> NumMinhoca -> Maybe TipoArma -> TexturasM -> Frame
+steveStats m nm ta textM 
+ | nm /= 0 = sStats
+ | otherwise = case ta of 
+    Nothing         -> sStatsM
+    Just Jetpack    -> sStatsJp
+    Just Escavadora -> sStatsEs
+    Just Bazuca     -> sStatsBz
+    Just Dinamite   -> sStatsDn
+    Just Mina       -> sStatsMn
+    where Just sStats   = lookup "sStats" textM
+          Just sStatsM  = lookup "sStatsM" textM
+          Just sStatsJp = lookup "sStatsJp" textM
+          Just sStatsEs = lookup "sStatsEs" textM
+          Just sStatsBz = lookup "sStatsBz" textM
+          Just sStatsDn = lookup "sStatsDn" textM
+          Just sStatsMn = lookup "sStatsMn" textM
+
+alexStats :: [Minhoca] -> NumMinhoca -> Maybe TipoArma -> TexturasM -> Frame
+alexStats m nm ta textM 
+ | nm /= 1 = aStats
+ | otherwise = case ta of 
+    Nothing         -> aStatsM
+    Just Jetpack    -> aStatsJp
+    Just Escavadora -> aStatsEs
+    Just Bazuca     -> aStatsBz
+    Just Dinamite   -> aStatsDn
+    Just Mina       -> aStatsMn
+    where Just aStats   = lookup "aStats" textM
+          Just aStatsM  = lookup "aStatsM" textM
+          Just aStatsJp = lookup "aStatsJp" textM
+          Just aStatsEs = lookup "aStatsEs" textM
+          Just aStatsBz = lookup "aStatsBz" textM
+          Just aStatsDn = lookup "aStatsDn" textM
+          Just aStatsMn = lookup "aStatsMn" textM
+
+notchStats :: [Minhoca] -> NumMinhoca -> Maybe TipoArma -> TexturasM -> Frame
+notchStats m nm ta textM 
+ | nm /= 2 = nStats
+ | otherwise = case ta of 
+    Nothing         -> nStatsM
+    Just Jetpack    -> nStatsJp
+    Just Escavadora -> nStatsEs
+    Just Bazuca     -> nStatsBz
+    Just Dinamite   -> nStatsDn
+    Just Mina       -> nStatsMn
+    where Just nStats   = lookup "nStats" textM
+          Just nStatsM  = lookup "nStatsM" textM
+          Just nStatsJp = lookup "nStatsJp" textM
+          Just nStatsEs = lookup "nStatsEs" textM
+          Just nStatsBz = lookup "nStatsBz" textM
+          Just nStatsDn = lookup "nStatsDn" textM
+          Just nStatsMn = lookup "nStatsMn" textM
+
+herobrineStats :: [Minhoca] -> NumMinhoca -> Maybe TipoArma -> TexturasM -> Frame
+herobrineStats m nm ta textM 
+ | nm /= 3 = hStats
+ | otherwise = case ta of 
+    Nothing         -> hStatsM
+    Just Jetpack    -> hStatsJp
+    Just Escavadora -> hStatsEs
+    Just Bazuca     -> hStatsBz
+    Just Dinamite   -> hStatsDn
+    Just Mina       -> hStatsMn
+    where Just hStats   = lookup "hStats" textM
+          Just hStatsM  = lookup "hStatsM" textM
+          Just hStatsJp = lookup "hStatsJp" textM
+          Just hStatsEs = lookup "hStatsEs" textM
+          Just hStatsBz = lookup "hStatsBz" textM
+          Just hStatsDn = lookup "hStatsDn" textM
+          Just hStatsMn = lookup "hStatsMn" textM
+
+estadoInicial = Estado  
     { mapaEstado =
         [[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
         ,[Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar,Ar]
