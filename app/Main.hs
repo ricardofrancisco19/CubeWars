@@ -197,6 +197,18 @@ main = do
   Just hStatsBz    <- loadJuicy "assets/hStatsBz.png"
   Just hStatsDn    <- loadJuicy "assets/hStatsDn.png"
   Just hStatsMn    <- loadJuicy "assets/hStatsMn.png"
+  Just gStats      <- loadJuicy "assets/gStats.png"
+  Just v100        <- loadJuicy "assets/100.png"
+  Just v90         <- loadJuicy "assets/90.png"
+  Just v80         <- loadJuicy "assets/80.png"
+  Just v70         <- loadJuicy "assets/70.png"
+  Just v60         <- loadJuicy "assets/60.png"
+  Just v50         <- loadJuicy "assets/50.png"
+  Just v40         <- loadJuicy "assets/40.png"
+  Just v30         <- loadJuicy "assets/30.png"
+  Just v20         <- loadJuicy "assets/20.png"
+  Just v10         <- loadJuicy "assets/10.png"
+  Just v0          <- loadJuicy "assets/0.png"
 
 -- Sprites em Frame
   let fAgua        = Stretch Nothing agua
@@ -373,6 +385,19 @@ main = do
       fhStatsBz = Stretch Nothing hStatsBz
       fhStatsDn = Stretch Nothing hStatsDn
       fhStatsMn = Stretch Nothing hStatsMn
+      fgStats   = Stretch Nothing gStats
+
+      fv100     = Stretch Nothing v100
+      fv90      = Stretch Nothing v90
+      fv80      = Stretch Nothing v80
+      fv70      = Stretch Nothing v70
+      fv60      = Stretch Nothing v60
+      fv50      = Stretch Nothing v50
+      fv40      = Stretch Nothing v40
+      fv30      = Stretch Nothing v30
+      fv20      = Stretch Nothing v20
+      fv10      = Stretch Nothing v10
+      fv0       = Stretch Nothing v0
 
       it = Worms { estado = estadoInicial
 
@@ -545,7 +570,19 @@ main = do
                            ,("hStatsEs",fhStatsEs)
                            ,("hStatsBz",fhStatsBz)
                            ,("hStatsDn",fhStatsDn)
-                           ,("hStatsMn",fhStatsMn)]
+                           ,("hStatsMn",fhStatsMn)
+                           ,("gStats",fgStats)
+                           ,("v100",fv100)
+                           ,("v90",fv90)
+                           ,("v80",fv80)
+                           ,("v70",fv70)
+                           ,("v60",fv60)
+                           ,("v50",fv50)
+                           ,("v40",fv40)
+                           ,("v30",fv30)
+                           ,("v20",fv20)
+                           ,("v10",fv10)
+                           ,("v0", fv0)]
 
                  , minSelect = 0
 
