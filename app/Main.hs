@@ -415,11 +415,8 @@ main = do
       fv10      = Stretch Nothing v10
       fv0       = Stretch Nothing v0
 
->>>>>>> 094eecde6ff5cd741607d00ed628699e514e4368
       it = Worms { estado = estadoInicial
                  , estadoA = estadoInicial
-
-
                  , terrenos = [ (Terra,fTerra)
                                ,(Agua,fAgua)
                                ,(Pedra,fPedra)
