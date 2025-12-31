@@ -119,12 +119,16 @@ indiceValido n mis = if n <= minhocaMax mis && n>=0 then True else False
 
 -- | Função auxiliar da função 'movValido' que calcula se a posição de destino está livre
 posicaoMovLivre :: NumMinhoca -> Jogada -> Estado -> Bool
-posicaoMovLivre n (Move d) e = if np == movePosicaoJanela (x,y) d mi then minhocaPodeIr np e else True 
-    where Just m = nMinhoca n (minhocasEstado e)
-          Just mi = posicaoMinhoca m
-          np = movePosicao d mi
-          x = length (mapaEstado e) 
-          y = length (head (mapaEstado e))
+posicaoMovLivre n (Move d) e =
+  case nMinhoca n (minhocasEstado e) of
+    Nothing -> True
+    Just m ->
+      case posicaoMinhoca m of
+        Nothing -> True
+        Just mi -> if np == movePosicaoJanela (x,y) d mi then minhocaPodeIr np e else True
+          where np = movePosicao d mi
+                x = length (mapaEstado e)
+                y = length (head (mapaEstado e))
 
 minhocaPodeIr :: Posicao -> Estado -> Bool
 minhocaPodeIr p e = ePosicaoMapaLivre p (mapaEstado e) && not (elem p pb) && not (elem p pm)
@@ -150,13 +154,23 @@ posicaoAbaixo (x,y) = (x+1,y)
 -- __Regras:__
 -- A minhoca salta se a direção for Norte/Nordeste/Noroeste e se estiver no chão 
 minhocaSalta :: NumMinhoca -> Jogada -> Estado -> Bool
-minhocaSalta n (Move d) e
- | vidaMinhoca m == Morta = False
- | encontraPosicaoMatriz (posicaoAbaixo pm) (mapaEstado e) == Nothing = False
- | otherwise = if d == Norte || d == Nordeste || d == Noroeste then if minhocaAbaixo pm e || barrilAbaixo pm e then True else eTerrenoOpaco pa else True
-    where Just m = nMinhoca n (minhocasEstado e)
-          Just pm = posicaoMinhoca m
-          Just pa = encontraPosicaoMatriz (posicaoAbaixo pm) (mapaEstado e)
+minhocaSalta n (Move d) e =
+  case nMinhoca n (minhocasEstado e) of
+    Nothing -> False
+    Just m ->
+      case posicaoMinhoca m of
+        Nothing -> False
+        Just pm ->
+          case encontraPosicaoMatriz (posicaoAbaixo pm) (mapaEstado e) of
+            Nothing -> False
+            Just pa ->
+              if vidaMinhoca m == Morta
+                then False
+                else if d == Norte || d == Nordeste || d == Noroeste
+                       then if minhocaAbaixo pm e || barrilAbaixo pm e
+                              then True
+                              else eTerrenoOpaco pa
+                       else True
 
 -- | Função auxiliar da função 'movValido' que verifica se uma certa minhoca se encontra no ar
 noAr :: NumMinhoca -> Jogada -> Estado -> Bool
