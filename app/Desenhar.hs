@@ -19,8 +19,9 @@ import Tempo
 -- | Função que desenha o estado do jogo no Gloss.
 desenha :: Worms -> Frame
 desenha w = case tela w of
-             Menu op -> desenhaMenu op (menuImagens w)
-             Jogo -> if validaEstado (estado w) then desenhaEstado (terrenos w) (personagens w) (minSelect w) (arma w) (objetos w) (stats w) (estado w) (estadoA w) else (absolute blank)
+             Menu op   -> desenhaMenu op (menuImagens w)
+             TutorialM -> desenhaTutorial (stats w)
+             Jogo      -> if validaEstado (estado w) then desenhaEstado (terrenos w) (personagens w) (minSelect w) (arma w) (objetos w) (stats w) (estado w) (estadoA w) else (absolute blank)
 
 desenhaEstado :: TexturasT -> TexturasP -> NumMinhoca -> Maybe TipoArma -> TexturasO -> TexturasM -> Estado -> Estado -> Frame
 desenhaEstado textT textP nm ta textO textM e ea = Frames [jogo,stats]
@@ -328,7 +329,7 @@ desenhaMinhoca e textP ea ta i j
     pHerobrine    = Just (i,j) == posHerobrine me
     usaBazuca     = elem (i,j) $ usouBazuca me mea
     usaJetpack    = elem (i,j) $ usouJetpack me mea
-    usaEscavadora = elem (i,j) $ usouEscavadora mea me
+    usaEscavadora = elem (i,j) $ usouEscavadora me mea
     usaDinamite   = elem (i,j) $ usouDinamite me mea
     usaMina       = elem (i,j) $ usouMina mea me
     dNorte        = elem (i,j) $ olhaNorte oe me 
@@ -727,6 +728,10 @@ desenhaMenu :: OpcaoMenu -> MenuImagens -> Frame
 desenhaMenu Play     (p,_,_) = p
 desenhaMenu Tutorial (_,t,_) = t
 desenhaMenu Exit     (_,_,e) = e
+
+desenhaTutorial :: TexturasM -> Frame
+desenhaTutorial textM = let Just imgTut = lookup "imgTut" textM
+                        in imgTut
     
 desenhaStats :: TexturasM -> [Minhoca] -> NumMinhoca -> Maybe TipoArma -> Int -> Int -> Frame
 desenhaStats textM m nm ta i j

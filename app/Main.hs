@@ -48,6 +48,7 @@ main = do
   Just menuPlay     <- loadJuicy "assets/MenuPlay.png"
   Just menuTutorial <- loadJuicy "assets/MenuTutorial.png"
   Just menuExit     <- loadJuicy "assets/MenuExit.png"
+  Just imgTutorial  <- loadJuicy "assets/imagemTutorial.png"
 
   Just steve     <- loadJuicy "assets/Steve.png"
   Just sBzNt     <- loadJuicy "assets/sBzNt.png"
@@ -356,6 +357,7 @@ main = do
       fMenuPlay = Stretch Nothing menuPlay
       fMenuTutorial = Stretch Nothing menuTutorial
       fMenuExit = Stretch Nothing menuExit
+      fimgTut   = Stretch Nothing imgTutorial
 
       fsStats   = Stretch Nothing sStats
       fsStatsM  = Stretch Nothing sStatsM
@@ -582,7 +584,8 @@ main = do
                            ,("v30",fv30)
                            ,("v20",fv20)
                            ,("v10",fv10)
-                           ,("v0", fv0)]
+                           ,("v0", fv0)
+                           ,("imgTut", fimgTut)]
 
                  , minSelect = 0
 
