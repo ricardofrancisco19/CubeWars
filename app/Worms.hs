@@ -25,7 +25,7 @@ type TexturasO = [(String,Frame)]
 
 type TexturasM = [(String,Frame)]
 
-data Tela = Menu OpcaoMenu | Jogo
+data Tela = Menu OpcaoMenu | Jogo | TutorialM
     deriving (Eq,Show)
 
 type MenuImagens = (Frame, Frame, Frame)

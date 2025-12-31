@@ -19,8 +19,9 @@ import Tempo
 -- | Função que desenha o estado do jogo no Gloss.
 desenha :: Worms -> Frame
 desenha w = case tela w of
-             Menu op -> desenhaMenu op (menuImagens w)
-             Jogo -> if validaEstado (estado w) then desenhaEstado (terrenos w) (personagens w) (minSelect w) (arma w) (objetos w) (stats w) (estado w) (estadoA w) else (absolute blank)
+             Menu op   -> desenhaMenu op (menuImagens w)
+             TutorialM -> desenhaTutorial (stats w)
+             Jogo      -> if validaEstado (estado w) then desenhaEstado (terrenos w) (personagens w) (minSelect w) (arma w) (objetos w) (stats w) (estado w) (estadoA w) else (absolute blank)
 
 desenhaEstado :: TexturasT -> TexturasP -> NumMinhoca -> Maybe TipoArma -> TexturasO -> TexturasM -> Estado -> Estado -> Frame
 desenhaEstado textT textP nm ta textO textM e ea = Frames [jogo,stats]
@@ -41,6 +42,8 @@ desenhaMapa e textT i j = t'
 
 desenhaMinhoca :: Estado -> TexturasP -> Estado -> Maybe TipoArma -> Int -> Int -> Frame 
 desenhaMinhoca e textP ea ta i j
+
+ | morta                  = grave -- Sprite da minhoca morta
 
 --Sprites do Steve com bazuca
  | usaBazuca && dNorte    && pSteve = sBzNt
@@ -194,7 +197,6 @@ desenhaMinhoca e textP ea ta i j
  | usaEscavadora && (mSul || mSudeste || mEste || mNordeste)      && pHerobrine = hEsEs
  | usaEscavadora && (mNorte || mSudoeste || mOeste || mNoroeste)  && pHerobrine = hEsOs
 
- | morta                  = grave -- Sprite da minhoca morta
  | viva && pSteve         = steve -- Sprite do Steve
  | viva && pAlex          = alex -- Sprite da Alex
  | viva && pNotch         = notch -- Sprite do Notch
@@ -327,7 +329,7 @@ desenhaMinhoca e textP ea ta i j
     pHerobrine    = Just (i,j) == posHerobrine me
     usaBazuca     = elem (i,j) $ usouBazuca me mea
     usaJetpack    = elem (i,j) $ usouJetpack me mea
-    usaEscavadora = elem (i,j) $ usouEscavadora mea me
+    usaEscavadora = elem (i,j) $ usouEscavadora me mea
     usaDinamite   = elem (i,j) $ usouDinamite me mea
     usaMina       = elem (i,j) $ usouMina mea me
     dNorte        = elem (i,j) $ olhaNorte oe me 
@@ -726,6 +728,10 @@ desenhaMenu :: OpcaoMenu -> MenuImagens -> Frame
 desenhaMenu Play     (p,_,_) = p
 desenhaMenu Tutorial (_,t,_) = t
 desenhaMenu Exit     (_,_,e) = e
+
+desenhaTutorial :: TexturasM -> Frame
+desenhaTutorial textM = let Just imgTut = lookup "imgTut" textM
+                        in imgTut
     
 desenhaStats :: TexturasM -> [Minhoca] -> NumMinhoca -> Maybe TipoArma -> Int -> Int -> Frame
 desenhaStats textM m nm ta i j
@@ -733,36 +739,68 @@ desenhaStats textM m nm ta i j
  | j == 1 = alexStats m nm ta textM
  | j == 2 = notchStats m nm ta textM
  | j == 3 = herobrineStats m nm ta textM
- | otherwise = solidEllipsis blue
 
 steveStats :: [Minhoca] -> NumMinhoca -> Maybe TipoArma -> TexturasM -> Frame
-steveStats m nm ta textM 
- | nm /= 0 = sStats
- | otherwise = case ta of 
-    Nothing         -> sStatsM
-    Just Jetpack    -> sStatsJp
-    Just Escavadora -> sStatsEs
-    Just Bazuca     -> sStatsBz
-    Just Dinamite   -> sStatsDn
-    Just Mina       -> sStatsMn
-    where Just sStats   = lookup "sStats" textM
-          Just sStatsM  = lookup "sStatsM" textM
+steveStats m nm ta textM
+ | vds == Morta || vds == Viva 0 = Frames [gStats,sVida]
+ | nm /= 0      = Frames [sStats, sVida]
+ | otherwise    = case ta of 
+    Nothing         -> Frames [sStatsM,sVida]
+    Just Jetpack    -> Frames [sStatsJp,sVida]
+    Just Escavadora -> Frames [sStatsEs,sVida]
+    Just Bazuca     -> Frames [sStatsBz,sVida]
+    Just Dinamite   -> Frames [sStatsDn,sVida]
+    Just Mina       -> Frames [sStatsMn,sVida]
+    where Just sStats   = lookup "sStats"   textM
+          Just sStatsM  = lookup "sStatsM"  textM
           Just sStatsJp = lookup "sStatsJp" textM
           Just sStatsEs = lookup "sStatsEs" textM
           Just sStatsBz = lookup "sStatsBz" textM
           Just sStatsDn = lookup "sStatsDn" textM
           Just sStatsMn = lookup "sStatsMn" textM
+          Just gStats   = lookup "gStats" textM
+          s             = m !! 0
+          vds           = vidaMinhoca s
+          sVida         = vidaSteve m textM
+
+vidaSteve :: [Minhoca] -> TexturasM -> Frame
+vidaSteve mis textM = let s  = mis !! 0
+                          vs = vidaMinhoca s
+                          Just v100 = lookup "v100" textM
+                          Just v90  = lookup "v90"  textM
+                          Just v80  = lookup "v80"  textM
+                          Just v70  = lookup "v70"  textM
+                          Just v60  = lookup "v60"  textM
+                          Just v50  = lookup "v50"  textM
+                          Just v40  = lookup "v40"  textM
+                          Just v30  = lookup "v30"  textM
+                          Just v20  = lookup "v20"  textM
+                          Just v10  = lookup "v10"  textM
+                          Just v0   = lookup "v0"   textM
+                in case vs of 
+                    Viva 100 -> v100
+                    Viva 90  -> v90
+                    Viva 80  -> v80
+                    Viva 70  -> v70
+                    Viva 60  -> v60
+                    Viva 50  -> v50
+                    Viva 40  -> v40
+                    Viva 30  -> v30
+                    Viva 20  -> v20
+                    Viva 10  -> v10
+                    otherwise-> v0
 
 alexStats :: [Minhoca] -> NumMinhoca -> Maybe TipoArma -> TexturasM -> Frame
 alexStats m nm ta textM 
- | nm /= 1 = aStats
+ | vda == Morta || vda == Viva 0 = Frames [gStats, aVida]
+ | nm /= 1 = Frames [aStats, aVida]
  | otherwise = case ta of 
-    Nothing         -> aStatsM
-    Just Jetpack    -> aStatsJp
-    Just Escavadora -> aStatsEs
-    Just Bazuca     -> aStatsBz
-    Just Dinamite   -> aStatsDn
-    Just Mina       -> aStatsMn
+    Nothing         -> Frames [aStatsM, aVida]
+    Just Jetpack    -> Frames [aStatsJp, aVida]
+    Just Escavadora -> Frames [aStatsEs, aVida]
+    Just Bazuca     -> Frames [aStatsBz, aVida]
+    Just Dinamite   -> Frames [aStatsDn, aVida]
+    Just Mina       -> Frames [aStatsMn, aVida]
     where Just aStats   = lookup "aStats" textM
           Just aStatsM  = lookup "aStatsM" textM
           Just aStatsJp = lookup "aStatsJp" textM
@@ -770,17 +808,49 @@ alexStats m nm ta textM
           Just aStatsBz = lookup "aStatsBz" textM
           Just aStatsDn = lookup "aStatsDn" textM
           Just aStatsMn = lookup "aStatsMn" textM
+          Just gStats   = lookup "gStats" textM
+          a             = m !! 1
+          vda           = vidaMinhoca a
+          aVida         = vidaAlex m textM
+
+vidaAlex :: [Minhoca] -> TexturasM -> Frame
+vidaAlex mis textM = let  a  = mis !! 1
+                          va = vidaMinhoca a
+                          Just v100 = lookup "v100" textM
+                          Just v90  = lookup "v90"  textM
+                          Just v80  = lookup "v80"  textM
+                          Just v70  = lookup "v70"  textM
+                          Just v60  = lookup "v60"  textM
+                          Just v50  = lookup "v50"  textM
+                          Just v40  = lookup "v40"  textM
+                          Just v30  = lookup "v30"  textM
+                          Just v20  = lookup "v20"  textM
+                          Just v10  = lookup "v10"  textM
+                          Just v0   = lookup "v0"   textM
+                in case va of 
+                    Viva 100 -> v100
+                    Viva 90  -> v90
+                    Viva 80  -> v80
+                    Viva 70  -> v70
+                    Viva 60  -> v60
+                    Viva 50  -> v50
+                    Viva 40  -> v40
+                    Viva 30  -> v30
+                    Viva 20  -> v20
+                    Viva 10  -> v10
+                    otherwise-> v0
 
 notchStats :: [Minhoca] -> NumMinhoca -> Maybe TipoArma -> TexturasM -> Frame
 notchStats m nm ta textM 
- | nm /= 2 = nStats
+ | vdn == Morta || vdn == Viva 0 = Frames [gStats,nVida]
+ | nm /= 2 = Frames [nStats, nVida]
  | otherwise = case ta of 
-    Nothing         -> nStatsM
-    Just Jetpack    -> nStatsJp
-    Just Escavadora -> nStatsEs
-    Just Bazuca     -> nStatsBz
-    Just Dinamite   -> nStatsDn
-    Just Mina       -> nStatsMn
+    Nothing         -> Frames [nStatsM, nVida]
+    Just Jetpack    -> Frames [nStatsJp, nVida]
+    Just Escavadora -> Frames [nStatsEs, nVida]
+    Just Bazuca     -> Frames [nStatsBz, nVida]
+    Just Dinamite   -> Frames [nStatsDn, nVida]
+    Just Mina       -> Frames [nStatsMn, nVida]
     where Just nStats   = lookup "nStats" textM
           Just nStatsM  = lookup "nStatsM" textM
           Just nStatsJp = lookup "nStatsJp" textM
@@ -788,17 +858,49 @@ notchStats m nm ta textM
           Just nStatsBz = lookup "nStatsBz" textM
           Just nStatsDn = lookup "nStatsDn" textM
           Just nStatsMn = lookup "nStatsMn" textM
+          Just gStats   = lookup "gStats" textM
+          n             = m !! 2
+          vdn           = vidaMinhoca n
+          nVida         = vidaNotch m textM
+
+vidaNotch :: [Minhoca] -> TexturasM -> Frame
+vidaNotch mis textM = let n  = mis !! 2
+                          vn = vidaMinhoca n
+                          Just v100 = lookup "v100" textM
+                          Just v90  = lookup "v90"  textM
+                          Just v80  = lookup "v80"  textM
+                          Just v70  = lookup "v70"  textM
+                          Just v60  = lookup "v60"  textM
+                          Just v50  = lookup "v50"  textM
+                          Just v40  = lookup "v40"  textM
+                          Just v30  = lookup "v30"  textM
+                          Just v20  = lookup "v20"  textM
+                          Just v10  = lookup "v10"  textM
+                          Just v0   = lookup "v0"   textM
+                in case vn of 
+                    Viva 100 -> v100
+                    Viva 90  -> v90
+                    Viva 80  -> v80
+                    Viva 70  -> v70
+                    Viva 60  -> v60
+                    Viva 50  -> v50
+                    Viva 40  -> v40
+                    Viva 30  -> v30
+                    Viva 20  -> v20
+                    Viva 10  -> v10
+                    otherwise-> v0
 
 herobrineStats :: [Minhoca] -> NumMinhoca -> Maybe TipoArma -> TexturasM -> Frame
-herobrineStats m nm ta textM 
- | nm /= 3 = hStats
+herobrineStats m nm ta textM
+ | vdh == Morta || vdh == Viva 0 = Frames [gStats,hVida] 
+ | nm /= 3 = Frames [hStats, hVida]
  | otherwise = case ta of 
-    Nothing         -> hStatsM
-    Just Jetpack    -> hStatsJp
-    Just Escavadora -> hStatsEs
-    Just Bazuca     -> hStatsBz
-    Just Dinamite   -> hStatsDn
-    Just Mina       -> hStatsMn
+    Nothing         -> Frames [hStatsM, hVida]
+    Just Jetpack    -> Frames [hStatsJp, hVida]
+    Just Escavadora -> Frames [hStatsEs, hVida]
+    Just Bazuca     -> Frames [hStatsBz, hVida]
+    Just Dinamite   -> Frames [hStatsDn, hVida]
+    Just Mina       -> Frames [hStatsMn, hVida]
     where Just hStats   = lookup "hStats" textM
           Just hStatsM  = lookup "hStatsM" textM
           Just hStatsJp = lookup "hStatsJp" textM
@@ -806,6 +908,37 @@ herobrineStats m nm ta textM
           Just hStatsBz = lookup "hStatsBz" textM
           Just hStatsDn = lookup "hStatsDn" textM
           Just hStatsMn = lookup "hStatsMn" textM
+          Just gStats   = lookup "gStats" textM
+          h             = m !! 3
+          vdh           = vidaMinhoca h
+          hVida         = vidaHerobrine m textM
+
+vidaHerobrine :: [Minhoca] -> TexturasM -> Frame
+vidaHerobrine mis textM = let h  = mis !! 3
+                              vh = vidaMinhoca h
+                              Just v100 = lookup "v100" textM
+                              Just v90  = lookup "v90"  textM
+                              Just v80  = lookup "v80"  textM
+                              Just v70  = lookup "v70"  textM
+                              Just v60  = lookup "v60"  textM
+                              Just v50  = lookup "v50"  textM
+                              Just v40  = lookup "v40"  textM
+                              Just v30  = lookup "v30"  textM
+                              Just v20  = lookup "v20"  textM
+                              Just v10  = lookup "v10"  textM
+                              Just v0   = lookup "v0"   textM
+                in case vh of 
+                    Viva 100 -> v100
+                    Viva 90  -> v90
+                    Viva 80  -> v80
+                    Viva 70  -> v70
+                    Viva 60  -> v60
+                    Viva 50  -> v50
+                    Viva 40  -> v40
+                    Viva 30  -> v30
+                    Viva 20  -> v20
+                    Viva 10  -> v10
+                    otherwise-> v0
 
 estadoInicial = Estado  
     { mapaEstado =

@@ -13,8 +13,9 @@ import Tarefa1
 -- | Função que altera o estado do jogo no Gloss.
 reageEventos :: Event -> Worms -> Worms
 reageEventos e w = case tela w of 
-                    Menu _ -> reageEventosMenu e w
-                    Jogo   -> reageEventosJogo e w
+                    Menu _    -> reageEventosMenu e w
+                    Jogo      -> reageEventosJogo e w
+                    TutorialM -> reageEventosTutorial e w 
 reageEventos _ w = w
 
 reageEventosJogo :: Event -> Worms -> Worms
@@ -54,10 +55,14 @@ reageEventosMenu (EventKey (SpecialKey KeyUp) Down _ _) w = case tela w of
                                                              _       -> w
 
 reageEventosMenu (EventKey (SpecialKey KeyEnter) Down _ _) w = case tela w of 
-                                                                Menu Play -> w {tela = Jogo}
-                                                                Menu _    -> w
+                                                                Menu Play     -> w {tela = Jogo}
+                                                                Menu Tutorial -> w {tela = TutorialM}
                                                                 _         -> w
 reageEventosMenu _ w = w
+
+reageEventosTutorial :: Event -> Worms -> Worms
+reageEventosTutorial (EventKey (Char 'm') Down _ _ ) w = w {tela = Menu Play}  
+reageEventosTutorial _ w = w
 
 proximaOpcao :: OpcaoMenu -> OpcaoMenu
 proximaOpcao Play = Tutorial
