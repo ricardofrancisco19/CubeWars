@@ -42,9 +42,10 @@ efetuaJogada n (Dispara ta d) e
 usaJetEscav :: NumMinhoca -> [Minhoca] -> Estado -> Jogada -> [Minhoca]
 usaJetEscav 0 (m:ms) e (Dispara ta d)
  | ta == Jetpack = if ePosicaoEstadoLivre pd e then (m {posicaoMinhoca = Just (movePosicao d p) , jetpackMinhoca = (jetpackMinhoca m) - 1}) : ms else if ePosicaoMatrizValida pd (mapaEstado e) == False then (m {posicaoMinhoca = Nothing, vidaMinhoca = Morta, jetpackMinhoca = (jetpackMinhoca m) - 1}) : ms else (m {jetpackMinhoca = (jetpackMinhoca m) - 1}) : ms
- | ta == Escavadora = if encontraPosicaoMatriz pd (mapaEstado e) == Nothing then (m {escavadoraMinhoca = (escavadoraMinhoca m) - 1}) : ms else if t == Agua then (m {escavadoraMinhoca = (escavadoraMinhoca m) - 1, vidaMinhoca = Morta, posicaoMinhoca = Just pd}) : ms else if t == Pedra || elem pd (posicoesMinhocas (m:ms)) || elem pd (posicoesBarris (objetosEstado e)) then (m {escavadoraMinhoca = (escavadoraMinhoca m) - 1}) : ms else (m {posicaoMinhoca = Just (movePosicao d p) , escavadoraMinhoca = (escavadoraMinhoca m) - 1}) : ms
+ | ta == Escavadora = if encontraPosicaoMatriz pd (mapaEstado e) == Nothing then (m {posicaoMinhoca = Nothing, vidaMinhoca = Morta, escavadoraMinhoca = (escavadoraMinhoca m) - 1}) : ms else if t == Agua then (m {escavadoraMinhoca = (escavadoraMinhoca m) - 1, vidaMinhoca = Morta, posicaoMinhoca = Just pd}) : ms else if t == Pedra || elem pd (posicoesMinhocas (m:ms)) || elem pd (posicoesBarris (objetosEstado e)) then (m {escavadoraMinhoca = (escavadoraMinhoca m) - 1}) : ms else  (m {posicaoMinhoca = Just (movePosicao d p) , escavadoraMinhoca = (escavadoraMinhoca m) - 1}) : ms
     where Just p = posicaoMinhoca m
           pd = movePosicao d p
+          pa = posicaoAbaixo p
           Just t = encontraPosicaoMatriz pd (mapaEstado e)
 usaJetEscav n (m:ms) e (Dispara ta d) = m : usaJetEscav (n-1) ms e (Dispara ta d)
 
@@ -160,10 +161,10 @@ minhocaSalta n (Move d) e
 
 -- | Função auxiliar da função 'movValido' que verifica se uma certa minhoca se encontra no ar
 noAr :: NumMinhoca -> Jogada -> Estado -> Bool
-noAr n (Move _ ) e = let Just m = nMinhoca n (minhocasEstado e)
-                         Just pm = posicaoMinhoca m
-                         Just pa = encontraPosicaoMatriz (posicaoAbaixo pm) (mapaEstado e)
-                     in (pa /= Ar && pa /= Agua) || minhocaAbaixo pm e || barrilAbaixo pm e 
+noAr n j e = let Just m = nMinhoca n (minhocasEstado e)
+                 Just pm = posicaoMinhoca m
+                 Just pa = encontraPosicaoMatriz (posicaoAbaixo pm) (mapaEstado e)
+             in (pa /= Ar && pa /= Agua) || minhocaAbaixo pm e || barrilAbaixo pm e 
 
 minhocaAbaixo :: Posicao -> Estado -> Bool
 minhocaAbaixo p e = elem (posicaoAbaixo p) (posicoesMinhocas (minhocasEstado e))
@@ -180,10 +181,16 @@ barrilAbaixo p e = elem (posicaoAbaixo p) (posicoesBarris (objetosEstado e))
 -- A minhoca tem munição do tipo de arma que usa para efetuar o disparo.
 dispValido :: NumMinhoca -> Jogada -> Estado -> Bool
 dispValido n (Dispara ta d) e = let Just m = nMinhoca n (minhocasEstado e)
-                                in indiceValido n (minhocasEstado e) && 
-                                minhocaViva n e &&
-                                jaTemDisparo n (Dispara ta d) e &&
-                                municaoSufic n (Dispara ta d) e
+                                in if ta /= Escavadora then indiceValido n (minhocasEstado e) && 
+                                                            minhocaViva n e &&
+                                                            jaTemDisparo n (Dispara ta d) e &&
+                                                            municaoSufic n (Dispara ta d) e
+                                                       else indiceValido n (minhocasEstado e) && 
+                                                            minhocaViva n e &&
+                                                            jaTemDisparo n (Dispara ta d) e &&
+                                                            municaoSufic n (Dispara ta d) e &&
+                                                            noAr n (Dispara ta d) e
+
 
 -- | Função auxiliar da função 'dispValido' que verifica se uma minhoca tem munição suficiente para efetuar um disparo __(>0)__
 municaoSufic :: NumMinhoca -> Jogada -> Estado -> Bool
