@@ -58,7 +58,7 @@ reageEventosMenu (EventKey (SpecialKey KeyEnter) Down _ _) w = case tela w of
                                                                 Menu Play     -> w {tela = Jogo}
                                                                 Menu Tutorial -> w {tela = TutorialM}
                                                                 _         -> w
-reageEventosMenu _ w = w
+reageEventosMenu _ w = w 
 
 reageEventosTutorial :: Event -> Worms -> Worms
 reageEventosTutorial (EventKey (Char 'm') Down _ _ ) w = w {tela = Menu Play}  

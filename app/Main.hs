@@ -404,7 +404,7 @@ main = do
       it = Worms { estado = estadoInicial
 
                  , estadoA = estadoInicial
-
+                 
                  , terrenos = [ (Terra,fTerra)
                                ,(Agua,fAgua)
                                ,(Pedra,fPedra)

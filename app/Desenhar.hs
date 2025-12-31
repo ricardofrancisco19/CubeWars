@@ -20,7 +20,7 @@ import Tempo
 desenha :: Worms -> Frame
 desenha w = case tela w of
              Menu op   -> desenhaMenu op (menuImagens w)
-             TutorialM -> desenhaTutorial (stats w)
+             TutorialM -> desenhaTutorial (stats w) 
              Jogo      -> if validaEstado (estado w) then desenhaEstado (terrenos w) (personagens w) (minSelect w) (arma w) (objetos w) (stats w) (estado w) (estadoA w) else (absolute blank)
 
 desenhaEstado :: TexturasT -> TexturasP -> NumMinhoca -> Maybe TipoArma -> TexturasO -> TexturasM -> Estado -> Estado -> Frame
