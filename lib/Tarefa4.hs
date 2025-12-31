@@ -47,38 +47,36 @@ avancaObjetoJogada e objetos (i,objeto') = if elem objeto' objetos
 
 -- | Para um número de ticks desde o início da tática, dado um estado, determina a próxima jogada.
 jogadaTatica :: Ticks -> Estado -> (NumMinhoca,Jogada)
-jogadaTatica t e = case posicaoMinhoca min of 
-    Nothing -> (iViva, Move Norte)
-    Just pm -> 
-      let
-        norte       = bazucaCaminho pm Norte e
-        nordeste    = bazucaCaminho pm Nordeste e
-        noroeste    = bazucaCaminho pm Noroeste e
-        este        = bazucaCaminho pm Este e
-        oeste       = bazucaCaminho pm Oeste e
-        escavaSul   = escavadoraCaminhoSul pm esc e
-        escavaEste  = escavadoraCaminhoLados Este pm esc e
-        escavaOeste = escavadoraCaminhoLados Oeste pm esc e
-        move        = Move Norte
-      in if mn >= 1 then (if minhocaAreaMina min (minhocasEstado e) then (iViva, Dispara Mina Sul) else (iViva, Dispara Mina Nordeste))
-                    else if bz >= 1 && norte then (iViva, Dispara Bazuca Norte)
-                    else if bz >= 1 && nordeste then (iViva, Dispara Bazuca Nordeste)
-                    else if bz >= 1 && noroeste then (iViva, Dispara Bazuca Noroeste)
-                    else if bz >= 1 && este then (iViva, Dispara Bazuca Este)
-                    else if bz >= 1 && oeste then (iViva, Dispara Bazuca Oeste)
-                    else if bz >= 1 then (iViva, Dispara Bazuca Sul)
-                    else if dn >= 1 then (iViva, Dispara Dinamite Sul)
-                    else if esc > 0 && escavaSul then (iViva, Dispara Escavadora Sul)
-                    else if esc > 0 && escavaEste then (iViva, Dispara Escavadora Este)
-                    else if esc > 0 && escavaOeste then (iViva, Dispara Escavadora Oeste)
-                    else (iViva, move)
-   where minhocas = minhocasEstado e 
-         iViva = minViva 0 minhocas
-         min = minhocas !! iViva
-         bz  = bazucaMinhoca min
-         mn  = minaMinhoca min
-         dn  = dinamiteMinhoca min
-         esc = escavadoraMinhoca min
+jogadaTatica t e
+ | bz >= 1 && norte         = (iViva, Dispara Bazuca Norte)
+ | bz >= 1 && nordeste      = (iViva, Dispara Bazuca Nordeste)
+ | bz >= 1 && noroeste      = (iViva, Dispara Bazuca Noroeste)
+ | bz >= 1 && este          = (iViva, Dispara Bazuca Este)
+ | bz >= 1 && oeste         = (iViva, Dispara Bazuca Oeste)
+ | bz >= 1                  = (iViva, Dispara Bazuca Sul)
+ | esc > 0 && escavaSul     = (iViva, Dispara Escavadora Sul)
+ | esc > 0 && escavaEste    = (iViva, Dispara Escavadora Este)
+ | esc > 0 && escavaOeste   = (iViva, Dispara Escavadora Oeste)
+ | mn >= 1                  = if minhocaAreaMina min (minhocasEstado e) then (iViva, Dispara Mina Sul) else (iViva, move)
+ | otherwise                = (iViva, move)
+    where minhocas = minhocasEstado e
+          iViva = minViva 0 minhocas 
+          min = minhocas !! iViva
+          bz = bazucaMinhoca min
+          mn = minaMinhoca min
+          move = moveTatica iViva e
+          Just pm = posicaoMinhoca min
+          norte = bazucaCaminho pm Norte e
+          nordeste = bazucaCaminho pm Nordeste e
+          noroeste = bazucaCaminho pm Noroeste e
+          este = bazucaCaminho pm Este e
+          oeste = bazucaCaminho pm Oeste e
+          estadoSeguinte = avancaEstado e
+          esc = escavadoraMinhoca min
+          escavaSul = escavadoraCaminhoSul pm esc e
+          escavaEste = escavadoraCaminhoLados Este pm esc e
+          escavaOeste = escavadoraCaminhoLados Oeste pm esc e
+
 
 -- | Função que devolve o índice da primeira minhoca viva numa lista de minhocas
 minViva :: Int -> [Minhoca] -> Int
@@ -127,12 +125,7 @@ minhocaAreaMina m mis = if elem norte pmis || elem sul pmis || elem este pmis ||
           este = movePosicao Este pm
           pmis = posicoesMinhocas mis
 
--- | Função que verifica se é possível escavar para sul
--- 
--- __Regras:__
--- Existem balas disponíveis ;
--- Não existe pedra no caminho ;
--- A próxima posição tem de estar dentro do mapa.  
+-- | Função que verifica se é possível escavar para sul saindo do mapa
 escavadoraCaminhoSul :: Posicao -> Int -> Estado -> Bool
 escavadoraCaminhoSul _ 0 _ = True
 escavadoraCaminhoSul p balas e = case encontraPosicaoMatriz (proxPosicao) (mapaEstado e) of
@@ -142,7 +135,7 @@ escavadoraCaminhoSul p balas e = case encontraPosicaoMatriz (proxPosicao) (mapaE
                                     | otherwise  -> escavadoraCaminhoSul (proxPosicao) (balas - 1) e
                                 where proxPosicao = movePosicao Sul p
 
--- | Função que verifica se é possível escavar para Este ou Oeste
+-- | Função que verifica se é possível escavar para Este ou Oeste saindo do mapa
 -- Para além de evitar pedra, garante que no último passo existe suporte por baixo da posição escavada, evitando quedas inválidas
 escavadoraCaminhoLados :: Direcao -> Posicao -> Int -> Estado -> Bool
 escavadoraCaminhoLados _ _ 0 _ = True

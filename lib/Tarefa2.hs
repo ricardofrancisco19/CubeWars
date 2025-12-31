@@ -175,10 +175,10 @@ minhocaSalta n (Move d) e =
 
 -- | Função auxiliar da função 'movValido' que verifica se uma certa minhoca se encontra no ar
 noAr :: NumMinhoca -> Jogada -> Estado -> Bool
-noAr n j e = let Just m = nMinhoca n (minhocasEstado e)
-                 Just pm = posicaoMinhoca m
-                 Just pa = encontraPosicaoMatriz (posicaoAbaixo pm) (mapaEstado e)
-             in (pa /= Ar && pa /= Agua) || minhocaAbaixo pm e || barrilAbaixo pm e 
+noAr n j e = if ePosicaoMatrizValida (posicaoAbaixo pm) (mapaEstado e) then (pa /= Ar && pa /= Agua) || minhocaAbaixo pm e || barrilAbaixo pm e else False
+  where Just m = nMinhoca n (minhocasEstado e)
+        Just pm = posicaoMinhoca m
+        Just pa = encontraPosicaoMatriz (posicaoAbaixo pm) (mapaEstado e)
 
 minhocaAbaixo :: Posicao -> Estado -> Bool
 minhocaAbaixo p e = elem (posicaoAbaixo p) (posicoesMinhocas (minhocasEstado e))
