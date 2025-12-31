@@ -150,6 +150,7 @@ escavadoraCaminhoLados d p balas e = case encontraPosicaoMatriz (proxPosicao) (m
                                      Nothing -> False
                                      Just t
                                        | t == Pedra -> False
+                                       | balas == 1 -> temSuporte (proxPosicao) e
                                        | otherwise  -> escavadoraCaminhoLados d (proxPosicao) (balas - 1) e
                                    where proxPosicao = movePosicao d p
 
