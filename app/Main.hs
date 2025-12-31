@@ -402,7 +402,9 @@ main = do
       fv0       = Stretch Nothing v0
 
       it = Worms { estado = estadoInicial
+
                  , estadoA = estadoInicial
+                 
                  , terrenos = [ (Terra,fTerra)
                                ,(Agua,fAgua)
                                ,(Pedra,fPedra)
@@ -584,10 +586,15 @@ main = do
                            ,("v10",fv10)
                            ,("v0", fv0)
                            ,("imgTut", fimgTut)]
+
                  , minSelect = 0
+
                  , arma = Nothing
+
                  , teclas = []
+
                  , tela = Menu Play
+
                  , menuImagens = (fMenuPlay, fMenuTutorial, fMenuExit)}
   
   playRelative janela fundo fr it desenha reageEventos reageTempo

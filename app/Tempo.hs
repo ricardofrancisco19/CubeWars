@@ -23,7 +23,7 @@ reageTempo t w
 
 mov :: [SpecialKey] -> Estado -> NumMinhoca -> Estado 
 mov ls e n
- | elem KeyUp ls && elem KeyRight ls = efetuaJogada n (Move Nordeste) e
+ | elem KeyUp ls && elem KeyRight ls = efetuaJogada n (Move Nordeste) e 
  | elem KeyUp ls && elem KeyLeft ls = efetuaJogada n (Move Noroeste) e
  | elem KeyDown ls && elem KeyRight ls = efetuaJogada n (Move Sudeste) e
  | elem KeyDown ls && elem KeyLeft ls = efetuaJogada n (Move Sudoeste) e
