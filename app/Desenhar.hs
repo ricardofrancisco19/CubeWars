@@ -488,7 +488,7 @@ moveJESudeste  = moveJEDir Sudeste
 moveJESudoeste = moveJEDir Sudoeste
 
 -- | Função responsável por desenhar os objetos num estado do Gloss
-desenhaObjeto :: Estado -> Estado -> TexturasO -> Int -> Int -> Frame
+desenhaObjeto :: Estado -> Estado -> TexturasO -> Int -> Int -> Frame   
 desenhaObjeto e ea textO i j
  | haObj == Nothing = if not (explosaoTerra (i,j) e ea) || elem (i,j) (explosaoMinhoca (minhocasEstado ea) (minhocasEstado e)) then dano else absolute blank -- Se não existe objeto, ou desenha o dano sofrido nessa posição (de existir) ou não desenha nada
  
